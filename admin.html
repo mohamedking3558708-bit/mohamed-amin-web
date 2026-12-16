@@ -103,8 +103,9 @@
   else{if(!type.startsWith('image/'))throw new Error('اختر ملف صورة صالحًا.');if(file.size>MAX_IMAGE)throw new Error('حجم الصورة أكبر من 25 ميجابايت.');}
   return type;
  }
- async function requestR2Upload(file,contentType){
-  const response=await fetch('/api/r2-presign',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Password':adminPassword},body:JSON.stringify({filename:file.name,contentType,size:file.size})});
+ const IMAGE_FOLDER='reviews'; // نفس مجلد صور آراء العملاء لكل الصور
+ async function requestR2Upload(file,contentType,folder){
+  const response=await fetch('/api/r2-presign',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Password':adminPassword},body:JSON.stringify({filename:file.name,contentType,size:file.size,...(folder?{folder}:{})})});
   let result={};try{result=await response.json()}catch{}
   if(!response.ok)throw new Error(result.error||`تعذر بدء الرفع (${response.status}).`);
   return result;
@@ -113,7 +114,7 @@
  async function uploadToR2(file,kind){
   const type=checkFile(file,kind);
   if(!adminPassword)throw new Error('سجّل الدخول مجددًا.');
-  const signed=await requestR2Upload(file,type);
+  const signed=await requestR2Upload(file,type,kind==='image'?IMAGE_FOLDER:undefined);
   await putFile(file,signed.uploadUrl,file.name,signed.contentType||type);
   return signed.mediaUrl;
  }
