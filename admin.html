@@ -39,7 +39,7 @@
 </main></div>
 <script>
 (() => {
- const MAX_VIDEO=50*1024*1024, MAX_IMAGE=20*1024*1024;
+ const MAX_VIDEO=5*1024**3, MAX_IMAGE=8*1024*1024;
  let adminPassword='', busy=false, saving=false, data=rawDefault();
  const $=id=>document.getElementById(id);
  const notice=$('notice');
@@ -99,20 +99,27 @@
  function inferMediaType(file){const reported=String(file.type||'').split(';')[0].trim().toLowerCase();if(reported.startsWith('video/')||reported.startsWith('image/'))return reported;const ext=String(file.name||'').split('.').pop().toLowerCase();return ({mp4:'video/mp4',m4v:'video/x-m4v',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska',ogv:'video/ogg',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'})[ext]||reported;}
  function checkFile(file,kind){
   const type=inferMediaType(file);
-  if(kind==='video'){if(!type.startsWith('video/'))throw new Error('اختر ملف فيديو (MP4 أو MOV أو WebM).');if(file.size>MAX_VIDEO)throw new Error('الحد الأقصى للفيديو 50 ميجابايت (حد الرفع إلى GitHub).');}
-  else{if(!type.startsWith('image/'))throw new Error('اختر ملف صورة صالحًا.');if(file.size>MAX_IMAGE)throw new Error('حجم الصورة أكبر من 20 ميجابايت.');}
+  if(kind==='video'){if(!type.startsWith('video/'))throw new Error('اختر ملف فيديو (MP4 أو MOV أو WebM).');if(file.size>MAX_VIDEO)throw new Error('الحد الأقصى للفيديو 5 جيجابايت.');}
+  else{if(!type.startsWith('image/'))throw new Error('اختر ملف صورة صالحًا.');if(file.size>MAX_IMAGE)throw new Error('حجم الصورة أكبر من 8 ميجابايت.');}
   return type;
  }
- // الصور تُرفع إلى نفس مجلد صور آراء العملاء داخل مستودع GitHub، والفيديوهات إلى مجلد videos
- const IMAGE_FOLDER='images/reviews', VIDEO_FOLDER='videos';
- function fileToBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=()=>reject(new Error('تعذر قراءة الملف.'));r.readAsDataURL(file);});}
- function postUpload(payload,label){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/upload-file');xhr.setRequestHeader('Content-Type','application/json');xhr.setRequestHeader('X-Admin-Password',adminPassword);xhr.upload.onprogress=e=>{if(e.lengthComputable){notice.textContent=`جارٍ رفع ${label}: ${Math.round(e.loaded/e.total*100)}%`;notice.className='notice show info';}};xhr.onload=()=>{let res={};try{res=JSON.parse(xhr.responseText)}catch{}if(xhr.status>=200&&xhr.status<300&&res.mediaUrl)resolve(res);else reject(new Error(res.error||`تعذر رفع الملف (${xhr.status}).`));};xhr.onerror=()=>reject(new Error('فشل الاتصال بالخادم أثناء الرفع.'));xhr.onabort=()=>reject(new Error('تم إلغاء الرفع.'));xhr.send(JSON.stringify(payload));});}
+ async function requestR2Upload(file,contentType){
+  const response=await fetch('/api/r2-presign',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Password':adminPassword},body:JSON.stringify({filename:file.name,contentType,size:file.size})});
+  let result={};try{result=await response.json()}catch{}
+  if(!response.ok)throw new Error(result.error||`تعذر بدء الرفع (${response.status}).`);
+  return result;
+ }
+ function putFile(file,uploadUrl,label,contentType){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',uploadUrl);xhr.setRequestHeader('Content-Type',contentType);xhr.upload.onprogress=e=>{if(e.lengthComputable){notice.textContent=`جارٍ رفع ${label}: ${Math.round(e.loaded/e.total*100)}%`;notice.className='notice show info';}};xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error(`رفض تخزين الملف (${xhr.status}). راجع إعداد CORS في R2.`));xhr.onerror=()=>reject(new Error('فشل الاتصال بـ R2. راجع إعداد CORS في إعدادات الحاوية.'));xhr.onabort=()=>reject(new Error('تم إلغاء الرفع.'));xhr.send(file);});}
+
+ // الصور: نفس طريقة رفع صور الآراء -> /api/image-upload -> مجلد uploads/images في GitHub
+ function postImage(file,label){return new Promise((resolve,reject)=>{const form=new FormData();form.append('file',file);const xhr=new XMLHttpRequest();xhr.open('POST','/api/image-upload');xhr.setRequestHeader('X-Admin-Password',adminPassword);xhr.upload.onprogress=e=>{if(e.lengthComputable){notice.textContent=`جارٍ رفع ${label}: ${Math.round(e.loaded/e.total*100)}%`;notice.className='notice show info';}};xhr.onload=()=>{let res={};try{res=JSON.parse(xhr.responseText)}catch{}if(xhr.status>=200&&xhr.status<300&&res.mediaUrl)resolve(res);else reject(new Error(res.error||`تعذر رفع الصورة (${xhr.status}).`));};xhr.onerror=()=>reject(new Error('فشل الاتصال بالخادم أثناء رفع الصورة.'));xhr.onabort=()=>reject(new Error('تم إلغاء الرفع.'));xhr.send(form);});}
  async function uploadToGitHub(file,kind){
   const type=checkFile(file,kind);
   if(!adminPassword)throw new Error('سجّل الدخول مجددًا.');
-  const content=await fileToBase64(file);
-  const res=await postUpload({filename:file.name,contentType:type,folder:kind==='image'?IMAGE_FOLDER:VIDEO_FOLDER,content},file.name);
-  return res.mediaUrl;
+  if(kind==='image'){const res=await postImage(file,file.name);return res.mediaUrl;}
+  const signed=await requestR2Upload(file,type);
+  await putFile(file,signed.uploadUrl,file.name,signed.contentType||type);
+  return signed.mediaUrl;
  }
  function detectOrientation(file){return new Promise(resolve=>{const url=URL.createObjectURL(file);const v=document.createElement('video');let finished=false;const done=o=>{if(finished)return;finished=true;URL.revokeObjectURL(url);resolve(o);};v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>done(v.videoWidth>v.videoHeight?'horizontal':'vertical');v.onerror=()=>done('vertical');setTimeout(()=>done('vertical'),4000);v.src=url;});}
  async function guarded(task){if(busy){showNotice('انتظر حتى ينتهي الرفع الحالي.','error');return;}busy=true;try{await task();}catch(error){showNotice(error.message||'حدث خطأ غير متوقع.','error');}finally{busy=false;}}
@@ -180,7 +187,7 @@
  function renderReviews(){
   const root=$('reviewsList');
   if(!data.reviews.length){root.innerHTML='<div class="empty-admin">لم تُضف آراء العملاء بعد.</div>';return;}
-  root.innerHTML=data.reviews.map((r,i)=>{const img=r.mode==='image';return `<article class="editor-card"><h3>رأي العميل ${i+1}</h3><div class="form-grid"><div class="field"><label>نوع العرض</label><select ${field('reviews',i,'mode')}><option value="text" ${!img?'selected':''}>نص رأي</option><option value="image" ${img?'selected':''}>صورة رأي</option></select></div><div class="field"><label>اسم العميل / اسم اختياري</label><input ${field('reviews',i,'clientName')} value="${esc(r.clientName)}"></div><div class="field full"><label>النص أو التفاصيل</label><textarea ${field('reviews',i,img?'detail':'content')}>${esc(img?(r.detail||r.content):(r.content||''))}</textarea></div>${img?`${r.imageUrl?`<div class="field full"><img class="thumb-prev" src="${esc(r.imageUrl)}" alt=""></div>`:''}<div class="field full"><label>رفع صورة رأي العميل من الجهاز (حتى 20 ميجابايت)</label><input class="file-upload" type="file" accept="image/*" data-review-image="${i}"></div>`:''}<div class="field full"><label>اسم زر الاختيار الاختياري</label><input ${field('reviews',i,'label')} value="${esc(r.label)}" placeholder="رأي العميل الأول"></div></div><div class="checks"><label class="check"><input type="checkbox" ${field('reviews',i,'visible')} ${r.visible!==false?'checked':''}> ظاهر على الموقع</label></div>${actions('reviews',i,'حذف الرأي')}</article>`;}).join('');
+  root.innerHTML=data.reviews.map((r,i)=>{const img=r.mode==='image';return `<article class="editor-card"><h3>رأي العميل ${i+1}</h3><div class="form-grid"><div class="field"><label>نوع العرض</label><select ${field('reviews',i,'mode')}><option value="text" ${!img?'selected':''}>نص رأي</option><option value="image" ${img?'selected':''}>صورة رأي</option></select></div><div class="field"><label>اسم العميل / اسم اختياري</label><input ${field('reviews',i,'clientName')} value="${esc(r.clientName)}"></div><div class="field full"><label>النص أو التفاصيل</label><textarea ${field('reviews',i,img?'detail':'content')}>${esc(img?(r.detail||r.content):(r.content||''))}</textarea></div>${img?`${r.imageUrl?`<div class="field full"><img class="thumb-prev" src="${esc(r.imageUrl)}" alt=""></div>`:''}<div class="field full"><label>رفع صورة رأي العميل من الجهاز (حتى 8 ميجابايت)</label><input class="file-upload" type="file" accept="image/*" data-review-image="${i}"></div>`:''}<div class="field full"><label>اسم زر الاختيار الاختياري</label><input ${field('reviews',i,'label')} value="${esc(r.label)}" placeholder="رأي العميل الأول"></div></div><div class="checks"><label class="check"><input type="checkbox" ${field('reviews',i,'visible')} ${r.visible!==false?'checked':''}> ظاهر على الموقع</label></div>${actions('reviews',i,'حذف الرأي')}</article>`;}).join('');
  }
  function renderProducts(){
   const inp=(i,f,label,v,ph='')=>`<div class="field full"><label>${label}</label><input ${field('products',i,f)} value="${esc(v)}" placeholder="${ph}"></div>`;
