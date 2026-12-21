@@ -39,7 +39,7 @@
 </main></div>
 <script>
 (() => {
- const MAX_VIDEO=5*1024**3, MAX_IMAGE=8*1024*1024;
+ const MAX_VIDEO=5*1024**3, MAX_IMAGE=25*1024*1024;
  let adminPassword='', busy=false, saving=false, data=rawDefault();
  const $=id=>document.getElementById(id);
  const notice=$('notice');
@@ -78,9 +78,18 @@
    if(item.type==='image'&&!item.imageUrl)return `الصورة رقم ${i+1} بلا ملف.`;
    if(item.type!=='image'&&!item.videoUrl)return `الفيديو رقم ${i+1} بلا ملف.`;
   }
-  for(let i=0;i<data.products.length;i++){const p=data.products[i];
-   if(!String(p.title||'').trim()||!String(p.price||'').trim()||!p.imageUrl)return `أكمل العنوان والسعر والصورة للمنتج رقم ${i+1}.`;
-   if(!/^https?:\/\//i.test(p.buyUrl||''))return `رابط الشراء للمنتج رقم ${i+1} لازم يبدأ بـ https://`;
+  const L=(x,a,b)=>{const n=String(x||'').trim().length;return n>=a&&n<=b};
+  const pts=x=>String(x||'').split('\n').map(z=>z.trim()).filter(Boolean);
+  for(let i=0;i<data.products.length;i++){const p=data.products[i],n=i+1;
+   if(!p.imageUrl)return `المنتج ${n}: ارفع صورة المنتج.`;
+   if(!L(p.title_ar,8,60)||!L(p.title,8,60))return `المنتج ${n}: العنوان بالعربي والإنجليزي من 8 إلى 60 حرفًا.`;
+   if(!L(p.price,1,12)||!L(p.oldPrice||'',0,12))return `المنتج ${n}: السعر غير صالح.`;
+   if(!/^https?:\/\//i.test(p.buyUrl||''))return `المنتج ${n}: رابط الشراء لازم يبدأ بـ https://`;
+   if(!p.appAe&&!p.appPr&&!p.appPs)return `المنتج ${n}: اختر تطبيقًا واحدًا على الأقل في التصنيف.`;
+   if(!p.videoAr||!p.videoEn)return `المنتج ${n}: ارفع فيديو العرض العربي والإنجليزي.`;
+   for(let k=1;k<=4;k++){if(!L(p['f'+k+'t'],3,30)||!L(p['f'+k+'t_ar'],3,30))return `المنتج ${n}: عنوان المربع ${k} من 3 إلى 30 حرفًا بالعربي والإنجليزي.`;
+    if(!L(p['f'+k+'d'],40,200)||!L(p['f'+k+'d_ar'],40,200))return `المنتج ${n}: وصف المربع ${k} من 40 إلى 200 حرف بالعربي والإنجليزي.`;}
+   for(const x of [p.points_ar,p.points]){const l=pts(x);if(l.length<3||l.some(z=>z.length<5||z.length>60))return `المنتج ${n}: النقاط 3 على الأقل، وكل نقطة من 5 إلى 60 حرفًا بالعربي والإنجليزي.`;}
   }
   return '';
  }
@@ -95,12 +104,12 @@
   return ok;
  }
 
- // ---------- uploads (always from the device, to the GitHub repo) ----------
+ // ---------- uploads (always from the device, straight to R2) ----------
  function inferMediaType(file){const reported=String(file.type||'').split(';')[0].trim().toLowerCase();if(reported.startsWith('video/')||reported.startsWith('image/'))return reported;const ext=String(file.name||'').split('.').pop().toLowerCase();return ({mp4:'video/mp4',m4v:'video/x-m4v',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska',ogv:'video/ogg',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'})[ext]||reported;}
  function checkFile(file,kind){
   const type=inferMediaType(file);
   if(kind==='video'){if(!type.startsWith('video/'))throw new Error('اختر ملف فيديو (MP4 أو MOV أو WebM).');if(file.size>MAX_VIDEO)throw new Error('الحد الأقصى للفيديو 5 جيجابايت.');}
-  else{if(!type.startsWith('image/'))throw new Error('اختر ملف صورة صالحًا.');if(file.size>MAX_IMAGE)throw new Error('حجم الصورة أكبر من 8 ميجابايت.');}
+  else{if(!type.startsWith('image/'))throw new Error('اختر ملف صورة صالحًا.');if(file.size>MAX_IMAGE)throw new Error('حجم الصورة أكبر من 25 ميجابايت.');}
   return type;
  }
  async function requestR2Upload(file,contentType){
@@ -110,18 +119,15 @@
   return result;
  }
  function putFile(file,uploadUrl,label,contentType){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',uploadUrl);xhr.setRequestHeader('Content-Type',contentType);xhr.upload.onprogress=e=>{if(e.lengthComputable){notice.textContent=`جارٍ رفع ${label}: ${Math.round(e.loaded/e.total*100)}%`;notice.className='notice show info';}};xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error(`رفض تخزين الملف (${xhr.status}). راجع إعداد CORS في R2.`));xhr.onerror=()=>reject(new Error('فشل الاتصال بـ R2. راجع إعداد CORS في إعدادات الحاوية.'));xhr.onabort=()=>reject(new Error('تم إلغاء الرفع.'));xhr.send(file);});}
-
- // الصور: نفس طريقة رفع صور الآراء -> /api/image-upload -> مجلد uploads/images في GitHub
- function postImage(file,label){return new Promise((resolve,reject)=>{const form=new FormData();form.append('file',file);const xhr=new XMLHttpRequest();xhr.open('POST','/api/image-upload');xhr.setRequestHeader('X-Admin-Password',adminPassword);xhr.upload.onprogress=e=>{if(e.lengthComputable){notice.textContent=`جارٍ رفع ${label}: ${Math.round(e.loaded/e.total*100)}%`;notice.className='notice show info';}};xhr.onload=()=>{let res={};try{res=JSON.parse(xhr.responseText)}catch{}if(xhr.status>=200&&xhr.status<300&&res.mediaUrl)resolve(res);else reject(new Error(res.error||`تعذر رفع الصورة (${xhr.status}).`));};xhr.onerror=()=>reject(new Error('فشل الاتصال بالخادم أثناء رفع الصورة.'));xhr.onabort=()=>reject(new Error('تم إلغاء الرفع.'));xhr.send(form);});}
- async function uploadToGitHub(file,kind){
+ async function uploadToR2(file,kind){
   const type=checkFile(file,kind);
   if(!adminPassword)throw new Error('سجّل الدخول مجددًا.');
-  if(kind==='image'){const res=await postImage(file,file.name);return res.mediaUrl;}
   const signed=await requestR2Upload(file,type);
   await putFile(file,signed.uploadUrl,file.name,signed.contentType||type);
   return signed.mediaUrl;
  }
  function detectOrientation(file){return new Promise(resolve=>{const url=URL.createObjectURL(file);const v=document.createElement('video');let finished=false;const done=o=>{if(finished)return;finished=true;URL.revokeObjectURL(url);resolve(o);};v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>done(v.videoWidth>v.videoHeight?'horizontal':'vertical');v.onerror=()=>done('vertical');setTimeout(()=>done('vertical'),4000);v.src=url;});}
+ function need169(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),v=document.createElement('video');const end=e=>{URL.revokeObjectURL(u);e?rej(new Error(e)):res()};v.preload='metadata';v.onloadedmetadata=()=>{const r=v.videoWidth/v.videoHeight;end(Math.abs(r/(16/9)-1)<=.05?'':'الفيديو لازم يكون عرضي 16:9 (مثل 1920×1080).')};v.onerror=()=>end('تعذر قراءة الفيديو.');v.src=u;});}
  async function guarded(task){if(busy){showNotice('انتظر حتى ينتهي الرفع الحالي.','error');return;}busy=true;try{await task();}catch(error){showNotice(error.message||'حدث خطأ غير متوقع.','error');}finally{busy=false;}}
 
  // ---------- tabs / ordering ----------
@@ -187,13 +193,22 @@
  function renderReviews(){
   const root=$('reviewsList');
   if(!data.reviews.length){root.innerHTML='<div class="empty-admin">لم تُضف آراء العملاء بعد.</div>';return;}
-  root.innerHTML=data.reviews.map((r,i)=>{const img=r.mode==='image';return `<article class="editor-card"><h3>رأي العميل ${i+1}</h3><div class="form-grid"><div class="field"><label>نوع العرض</label><select ${field('reviews',i,'mode')}><option value="text" ${!img?'selected':''}>نص رأي</option><option value="image" ${img?'selected':''}>صورة رأي</option></select></div><div class="field"><label>اسم العميل / اسم اختياري</label><input ${field('reviews',i,'clientName')} value="${esc(r.clientName)}"></div><div class="field full"><label>النص أو التفاصيل</label><textarea ${field('reviews',i,img?'detail':'content')}>${esc(img?(r.detail||r.content):(r.content||''))}</textarea></div>${img?`${r.imageUrl?`<div class="field full"><img class="thumb-prev" src="${esc(r.imageUrl)}" alt=""></div>`:''}<div class="field full"><label>رفع صورة رأي العميل من الجهاز (حتى 8 ميجابايت)</label><input class="file-upload" type="file" accept="image/*" data-review-image="${i}"></div>`:''}<div class="field full"><label>اسم زر الاختيار الاختياري</label><input ${field('reviews',i,'label')} value="${esc(r.label)}" placeholder="رأي العميل الأول"></div></div><div class="checks"><label class="check"><input type="checkbox" ${field('reviews',i,'visible')} ${r.visible!==false?'checked':''}> ظاهر على الموقع</label></div>${actions('reviews',i,'حذف الرأي')}</article>`;}).join('');
+  root.innerHTML=data.reviews.map((r,i)=>{const img=r.mode==='image';return `<article class="editor-card"><h3>رأي العميل ${i+1}</h3><div class="form-grid"><div class="field"><label>نوع العرض</label><select ${field('reviews',i,'mode')}><option value="text" ${!img?'selected':''}>نص رأي</option><option value="image" ${img?'selected':''}>صورة رأي</option></select></div><div class="field"><label>اسم العميل / اسم اختياري</label><input ${field('reviews',i,'clientName')} value="${esc(r.clientName)}"></div><div class="field full"><label>النص أو التفاصيل</label><textarea ${field('reviews',i,img?'detail':'content')}>${esc(img?(r.detail||r.content):(r.content||''))}</textarea></div>${img?`${r.imageUrl?`<div class="field full"><img class="thumb-prev" src="${esc(r.imageUrl)}" alt=""></div>`:''}<div class="field full"><label>رفع صورة رأي العميل من الجهاز (حتى 25 ميجابايت)</label><input class="file-upload" type="file" accept="image/*" data-review-image="${i}"></div>`:''}<div class="field full"><label>اسم زر الاختيار الاختياري</label><input ${field('reviews',i,'label')} value="${esc(r.label)}" placeholder="رأي العميل الأول"></div></div><div class="checks"><label class="check"><input type="checkbox" ${field('reviews',i,'visible')} ${r.visible!==false?'checked':''}> ظاهر على الموقع</label></div>${actions('reviews',i,'حذف الرأي')}</article>`;}).join('');
  }
  function renderProducts(){
-  const inp=(i,f,label,v,ph='')=>`<div class="field full"><label>${label}</label><input ${field('products',i,f)} value="${esc(v)}" placeholder="${ph}"></div>`;
-  $('productsList').innerHTML=data.products.map((p,i)=>`<article class="editor-card"><h3>المنتج ${i+1}</h3><div class="form-grid">${p.imageUrl?`<div class="field full"><img class="thumb-prev" src="${esc(p.imageUrl)}" alt=""></div>`:''}<div class="field full"><label>صورة المنتج (يفضل مربعة 1:1)</label><input class="file-upload" type="file" accept="image/*" data-product-image="${i}"></div>${inp(i,'title','العنوان',p.title)}${inp(i,'title_ar','العنوان بالعربي',p.title_ar)}${inp(i,'price','السعر',p.price,'$9.99')}${inp(i,'buyUrl','رابط زر الشراء',p.buyUrl,'https://')}${inp(i,'badge','شارة صغيرة (اختياري)',p.badge,"EDITOR'S CHOICE")}${inp(i,'badge_ar','الشارة بالعربي (اختياري)',p.badge_ar)}<div class="field full"><label>النقاط (كل نقطة في سطر)</label><textarea ${field('products',i,'points')}>${esc(p.points)}</textarea></div><div class="field full"><label>النقاط بالعربي (كل نقطة في سطر)</label><textarea ${field('products',i,'points_ar')}>${esc(p.points_ar)}</textarea></div></div><div class="checks"><label class="check"><input type="checkbox" ${field('products',i,'visible')} ${p.visible!==false?'checked':''}> ظاهر على الموقع</label></div>${actions('products',i,'حذف المنتج')}</article>`).join('')||'<div class="empty-admin">لم تُضف منتجات بعد.</div>';
+  const fl=(i,f,label,v,min,max,ph='',ta=0)=>`<div class="field ${ta?'full':''}"><label>${label} <small>(${min}–${max} حرف)</small></label>${ta?`<textarea maxlength="${max}" placeholder="${esc(ph)}" ${field('products',i,f)}>${esc(v)}</textarea>`:`<input maxlength="${max}" value="${esc(v)}" placeholder="${esc(ph)}" ${field('products',i,f)}>`}</div>`;
+  const vid=(i,k,label,url)=>`<div class="field full"><label>${label}</label>${url?`<video class="media-preview" src="${esc(url)}#t=0.1" controls muted playsinline preload="metadata"></video>`:''}<input class="file-upload" type="file" accept="video/*" data-product-video-${k}="${i}"></div>`;
+  const ph=[['قص من الرابط','الصق الرابط، حدد من وإلى، اختار الجودة، والكليب ينزل على التايم لاين مباشرة. يدعم أكتر من 1000 موقع.'],['تلميح حقوق النشر','قبل ما تستخدم المقطع بيظهرلك تلميح إذا الفيديو عليه كوبي رايت أو لا.'],['تنظيف المشروع','ضغطة واحدة تمسح الفوتج غير المستخدم وترتّب الباقي في فولدرات.'],['عداد الوقت','يحسب وقت الشغل الحقيقي، ويشيل وقت الخمول، ويحسب وقت البحث لوحده، ويطلّع تقرير للعميل.']];
+  $('productsList').innerHTML=data.products.map((p,i)=>`<article class="editor-card"><h3>المنتج ${i+1}</h3><div class="form-grid">${p.imageUrl?`<div class="field full"><img class="thumb-prev" src="${esc(p.imageUrl)}" alt=""></div>`:''}<div class="field full"><label>صورة المنتج (مربعة 1:1)</label><input class="file-upload" type="file" accept="image/*" data-product-image="${i}"></div>
+  ${fl(i,'title_ar','العنوان (عربي)',p.title_ar,8,60)}${fl(i,'title','العنوان (English)',p.title,8,60)}
+  ${fl(i,'price','السعر',p.price,1,12,'$9.99')}${fl(i,'oldPrice','السعر قبل الخصم (اختياري، يظهر مشطوب)',p.oldPrice,0,12,'$99.99')}
+  <div class="field full"><label>رابط زر الشراء</label><input ${field('products',i,'buyUrl')} value="${esc(p.buyUrl)}" placeholder="https://"></div>
+  <div class="field full"><label>التصنيف (اختر تطبيقًا أو أكثر)</label><div class="checks"><label class="check"><input type="checkbox" ${field('products',i,'appAe')} ${p.appAe?'checked':''}> After Effects</label><label class="check"><input type="checkbox" ${field('products',i,'appPr')} ${p.appPr?'checked':''}> Premiere Pro</label><label class="check"><input type="checkbox" ${field('products',i,'appPs')} ${p.appPs?'checked':''}> Photoshop</label></div></div>
+  ${vid(i,'ar','فيديو العرض للنسخة العربية (16:9 إجباري)',p.videoAr)}${vid(i,'en','فيديو العرض للنسخة الإنجليزية (16:9 إجباري)',p.videoEn)}
+  ${[1,2,3,4].map(n=>`${fl(i,'f'+n+'t_ar','مربع '+n+' - العنوان (عربي)',p['f'+n+'t_ar'],3,30,ph[n-1][0])}${fl(i,'f'+n+'t','مربع '+n+' - العنوان (English)',p['f'+n+'t'],3,30)}${fl(i,'f'+n+'d_ar','مربع '+n+' - الوصف (عربي)',p['f'+n+'d_ar'],40,200,ph[n-1][1],1)}${fl(i,'f'+n+'d','مربع '+n+' - الوصف (English)',p['f'+n+'d'],40,200,'',1)}`).join('')}
+  ${fl(i,'points_ar','النقاط أسفل الدفع (عربي، كل نقطة في سطر، 3 نقاط على الأقل)',p.points_ar,15,300,'',1)}${fl(i,'points','النقاط (English)',p.points,15,300,'',1)}</div><div class="checks"><label class="check"><input type="checkbox" ${field('products',i,'visible')} ${p.visible!==false?'checked':''}> ظاهر على الموقع</label></div>${actions('products',i,'حذف المنتج')}</article>`).join('')||'<div class="empty-admin">لم تُضف منتجات بعد.</div>';
  }
- function addProduct(){data.products.push({id:makeId('product'),title:'',title_ar:'',badge_ar:'',points_ar:'',price:'',buyUrl:'',badge:'',points:'',imageUrl:'',visible:true});renderProducts();}
+ function addProduct(){data.products.push({id:makeId('product'),visible:true,appPr:true});renderProducts();}
  function renderAll(){renderProducts();renderHero();renderSections();renderWorkSectionSelect();renderItems();renderReviews();}
 
  // ---------- actions ----------
@@ -224,12 +239,12 @@
    let item;
    if(type==='video'){
     const orientation=await detectOrientation(file);
-    const videoUrl=await uploadToGitHub(file,'video');
+    const videoUrl=await uploadToR2(file,'video');
     let thumbnailUrl='';const thumb=$('workThumbFile').files?.[0];
-    if(thumb){try{thumbnailUrl=await uploadToGitHub(thumb,'image');}catch(error){showNotice(`تم رفع الفيديو لكن تعذر رفع الصورة المصغرة: ${error.message}`,'error');}}
+    if(thumb){try{thumbnailUrl=await uploadToR2(thumb,'image');}catch(error){showNotice(`تم رفع الفيديو لكن تعذر رفع الصورة المصغرة: ${error.message}`,'error');}}
     item={id:makeId('work'),type:'video',storage:'r2',mediaType:'r2',title,sectionId,videoUrl,thumbnailUrl,orientation,visible:true,showOnHome:true};
    }else{
-    const imageUrl=await uploadToGitHub(file,'image');
+    const imageUrl=await uploadToR2(file,'image');
     item={id:makeId('work'),type:'image',title,sectionId,imageUrl,description:$('workDescription').value.trim(),visible:true};
    }
    data.items.push(item);renderItems();
@@ -241,7 +256,7 @@
  async function uploadInto(input,kind,apply,message){
   const file=input.files?.[0];if(!file)return;
   input.disabled=true;
-  try{const url=await uploadToGitHub(file,kind);apply(url);showNotice(message,'ok');}
+  try{const url=await uploadToR2(file,kind);apply(url);showNotice(message,'ok');}
   finally{input.disabled=false;input.value='';}
  }
 
@@ -269,10 +284,11 @@
    return;
   }
   if(el.id==='workType'){syncWorkForm();return;}
-  const idx=Number(el.dataset.heroFile??el.dataset.itemThumb??el.dataset.itemImage??el.dataset.reviewImage??el.dataset.productImage);
+  const idx=Number(el.dataset.heroFile??el.dataset.itemThumb??el.dataset.itemImage??el.dataset.reviewImage??el.dataset.productImage??el.dataset.productVideoAr??el.dataset.productVideoEn);
   if(el.matches('[data-hero-file]'))guarded(()=>uploadInto(el,'video',url=>{data.heroVideos[idx].url=url;renderHero();},'تم رفع الفيديو. اضغط «نشر التعديلات» لحفظه.'));
   else if(el.matches('[data-item-thumb]'))guarded(()=>uploadInto(el,'image',url=>{data.items[idx].thumbnailUrl=url;renderItems();},'تمت إضافة الصورة المصغرة. اضغط «نشر التعديلات».'));
   else if(el.matches('[data-item-image]'))guarded(()=>uploadInto(el,'image',url=>{data.items[idx].imageUrl=url;renderItems();},'تم استبدال الصورة. اضغط «نشر التعديلات».'));
+  else if(el.matches('[data-product-video-ar],[data-product-video-en]')){const key=el.matches('[data-product-video-ar]')?'videoAr':'videoEn';guarded(async()=>{const f=el.files?.[0];if(!f)return;await need169(f);await uploadInto(el,'video',url=>{data.products[idx][key]=url;renderProducts();},'تم رفع الفيديو. اضغط «نشر التعديلات».');});}
   else if(el.matches('[data-product-image]'))guarded(()=>uploadInto(el,'image',url=>{data.products[idx].imageUrl=url;renderProducts();},'تمت إضافة صورة المنتج. اضغط «نشر التعديلات».'));
   else if(el.matches('[data-review-image]'))guarded(()=>uploadInto(el,'image',url=>{data.reviews[idx].imageUrl=url;renderReviews();},'تمت إضافة صورة الرأي. اضغط «نشر التعديلات».'));
  });
