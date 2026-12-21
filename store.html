@@ -70,13 +70,13 @@ const DESIGNS={snipdrop:[
  {i:'shield',ar:['قبل الاستخدام','تلميح سريع'],en:['Before use','Quick hint']},
  {i:'folder',ar:['ضغطة واحدة','فولدرات مرتبة'],en:['One click','Tidy folders']},
  {i:'timer',ar:['بدون وقت الخمول','تقرير للعميل'],en:['No idle time','Client report']}]};
-function design(p){const k=String(p.title||'').toLowerCase().replace(/[^a-z0-9]/g,'');const e=Object.keys(DESIGNS).find(x=>k.includes(x));return e?DESIGNS[e]:null}
+function design(p){const k=((p.title||'')+(p.title_ar||'')).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g,'').replace(/سنيب\s*دروب|سنيبدروب/g,'snipdrop');const e=Object.keys(DESIGNS).find(x=>k.includes(x));return e?DESIGNS[e]:null}
 function cat(p){const a=APPS.filter(x=>p[x[1]]);if(!a.length)return'';
  return `<div class="cat"><span>${T[lang].cat}</span>${a.map(x=>`<span class="app"><img src="${APPLOGO[x[0]]}" alt="">${lang==='ar'?x[3]:x[2]}</span>`).join('<i>+</i>')}</div>`}
 function extra(p){const v=lang==='ar'?(p.videoAr||p.videoEn):(p.videoEn||p.videoAr);
  const D=design(p);const fs=[1,2,3,4].filter(n=>tr(p,'f'+n+'t')).map(n=>{const c=D&&D[n-1];return `<div class="glass">${c?`<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[c.i]||''}</svg></div>`:''}<span class="num">0${n}</span><h3 dir="auto">${esc(tr(p,'f'+n+'t'))}</h3><p dir="auto">${esc(tr(p,'f'+n+'d'))}</p>${c?`<div class="tags">${c[lang==='ar'?'ar':'en'].map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div>`}).join('');
  return `<section class="extra">${/^(https?:\/\/|\/api\/media\/)/i.test(v||'')?`<div class="vid"><video src="${esc(v)}" controls playsinline preload="metadata"></video></div>`:''}${fs?`<div class="feats">${fs}</div>`:''}</section>`}
-const tr=(p,k)=>(lang==='ar'&&String(p[k+'_ar']||'').trim())||p[k]||'';
+const tr=(p,k)=>{const a=String(p[k+'_ar']||'').trim(),e=String(p[k]||'').trim();return lang==='ar'?(a||e):(e||a)};
 function render(){
  const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
