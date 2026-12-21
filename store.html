@@ -42,6 +42,9 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;align-items:cente
 .glass h3{position:relative;margin:14px 0 10px;font-size:17px;line-height:1.35}.glass p{position:relative;margin:0;color:#c7c0d2;font-size:13px;line-height:1.75}
 @media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:560px){.glass{aspect-ratio:auto;min-height:190px;padding:16px}.glass h3{font-size:14px}.glass p{font-size:12px}}
+.fab,.pts-m{display:none}
+@media(max-width:760px){.pts-d{display:none}.pts-m{display:block;margin-top:26px}.site{padding-bottom:84px}
+.fab{display:block;position:fixed;z-index:50;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:auto;white-space:nowrap;padding:11px 24px;font-size:13px;border-radius:30px;box-shadow:0 6px 26px #000a,0 0 22px #c026d388}.fab:hover,.fab:focus-visible{transform:translateX(-50%) translateY(-2px)}}
 @media(max-width:760px){.detail{grid-template-columns:1fr;gap:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card h2{font-size:12px}.card b{font-size:17px}.links a:not(.on){display:none}.methods{gap:5px}.methods div{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="site">
@@ -72,13 +75,14 @@ function render(){
  if(!list){app.innerHTML=failed?`<header class="empty">${t.fail}</header>`:'';return}
  const id=new URLSearchParams(location.search).get('p'),p=list.find(x=>x.id===id);
  if(!p){app.innerHTML=`<header><h1>${t.head}</h1><p>${t.sub}</p></header><div class="grid">${list.map(x=>`<a class="card" href="?p=${encodeURIComponent(x.id)}"><img class="shot" src="${esc(x.imageUrl)}" alt="" loading="lazy"><h2 dir="auto">${esc(tr(x,'title'))}</h2><b dir="ltr">${esc(x.price)}${x.oldPrice?`<s>${esc(x.oldPrice)}</s>`:''}</b></a>`).join('')||`<div class="empty">${t.empty}</div>`}</div>`;return}
+ const li=String(tr(p,'points')).split('\n').filter(s=>s.trim()).map(s=>`<li dir="auto">${esc(s)}</li>`).join('');
  const url=/^https?:\/\//i.test(p.buyUrl||'')?p.buyUrl:'#';
  document.title=tr(p,'title')+' - Store';
  app.innerHTML=`<div class="detail"><a class="back" href="store.html">${t.back}</a><img class="shot" src="${esc(p.imageUrl)}" alt="${esc(tr(p,'title'))}"><div>
  <h1 dir="auto">${esc(tr(p,'title'))}</h1>${cat(p)}<div class="price" dir="ltr"><span>${esc(p.price)}</span>${p.oldPrice?`<s>${esc(p.oldPrice)}</s>`:''}</div>
  <a class="buy" href="${esc(url)}" target="_blank" rel="noopener">${t.buy}</a>
  <div class="pay"><div class="pay-head"><span>${t.pay}</span><span>${t.secure}</span></div><div class="methods" dir="ltr">${PAY.map(([f,n])=>`<div><img class="pay-${f}" src="${LOGO[f]}" alt="${n}"></div>`).join('')}</div><small>${t.vary}</small></div>
- <ul>${String(tr(p,'points')).split('\n').filter(s=>s.trim()).map(s=>`<li dir="auto">${esc(s)}</li>`).join('')}</ul></div></div>${extra(p)}`;
+ <ul class="pts-d">${li}</ul></div></div>${extra(p)}<ul class="pts-m">${li}</ul><a class="buy fab" href="${esc(url)}" target="_blank" rel="noopener">${t.buy} · <span dir="ltr">${esc(p.price)}</span></a>`;
 }
 document.getElementById('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem(KEY,lang)}catch{}render()};
 render();
