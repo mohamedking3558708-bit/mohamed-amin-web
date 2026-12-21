@@ -213,20 +213,32 @@ function normalize(input, env) {
   }));
 
   const products = list(input.products).map((p, i) => {
+    const n = i + 1;
     const buy = str(p?.buyUrl, 1000).trim();
-    return {
-      id: str(p?.id, 80) || `product-${i + 1}`,
-      imageUrl: mediaUrl(p?.imageUrl, `Product image ${i + 1}`, 'image', false, env),
+    const out = {
+      id: str(p?.id, 80) || `product-${n}`,
+      imageUrl: mediaUrl(p?.imageUrl, `Product image ${n}`, 'image', false, env),
       title: str(p?.title, 200),
       title_ar: str(p?.title_ar, 200),
       price: str(p?.price, 80),
+      oldPrice: str(p?.oldPrice, 80),
       buyUrl: /^https?:\/\//i.test(buy) ? buy : '',
-      badge: str(p?.badge, 120),
-      badge_ar: str(p?.badge_ar, 120),
+      appAe: bool(p?.appAe, false),
+      appPr: bool(p?.appPr, false),
+      appPs: bool(p?.appPs, false),
+      videoAr: mediaUrl(p?.videoAr, `Arabic video of product ${n}`, 'video', false, env),
+      videoEn: mediaUrl(p?.videoEn, `English video of product ${n}`, 'video', false, env),
       points: str(p?.points, 5000),
       points_ar: str(p?.points_ar, 5000),
       visible: bool(p?.visible),
     };
+    for (let k = 1; k <= 4; k++) {
+      out[`f${k}t`] = str(p?.[`f${k}t`], 120);
+      out[`f${k}t_ar`] = str(p?.[`f${k}t_ar`], 120);
+      out[`f${k}d`] = str(p?.[`f${k}d`], 600);
+      out[`f${k}d_ar`] = str(p?.[`f${k}d_ar`], 600);
+    }
+    return out;
   });
 
   return { version: 1, updatedAt: new Date().toISOString(), heroVideos, sections, items, reviews, products };
