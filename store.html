@@ -63,7 +63,7 @@ function cat(p){const a=APPS.filter(x=>p[x[1]]);if(!a.length)return'';
  return `<div class="cat"><span>${T[lang].cat}:</span>${a.map(x=>`<span class="app"><img src="${APPLOGO[x[0]]}" alt="">${lang==='ar'?x[3]:x[2]}</span>`).join('<i>+</i>')}</div>`}
 function extra(p){const v=lang==='ar'?(p.videoAr||p.videoEn):(p.videoEn||p.videoAr);
  const fs=[1,2,3,4].filter(n=>tr(p,'f'+n+'t')).map(n=>`<div class="glass"><em>0${n}</em><h3 dir="auto">${esc(tr(p,'f'+n+'t'))}</h3><p dir="auto">${esc(tr(p,'f'+n+'d'))}</p></div>`).join('');
- return `<section class="extra">${/^https?:\/\//i.test(v||'')?`<div class="vid"><video src="${esc(v)}" controls playsinline preload="metadata"></video></div>`:''}${fs?`<div class="feats">${fs}</div>`:''}</section>`}
+ return `<section class="extra">${/^(https?:\/\/|\/api\/media\/)/i.test(v||'')?`<div class="vid"><video src="${esc(v)}" controls playsinline preload="metadata"></video></div>`:''}${fs?`<div class="feats">${fs}</div>`:''}</section>`}
 const tr=(p,k)=>(lang==='ar'&&String(p[k+'_ar']||'').trim())||p[k]||'';
 function render(){
  const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
