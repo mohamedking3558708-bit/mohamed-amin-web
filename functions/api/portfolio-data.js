@@ -1,5 +1,6 @@
 // Admin-only endpoint: reads and writes portfolio-data.json in the GitHub repository.
 // GITHUB_TOKEN and ADMIN_UPLOAD_PASSWORD must remain Cloudflare secrets.
+// The public file holds only visible records. Records with visible:false are kept in the private R2 bucket.
 // Videos are Bunny Stream aliases under /api/media/video-<guid>.mp4; uploaded images use GitHub raw URLs.
 
 const OWNER = 'mohamedking3558708-bit';
@@ -115,6 +116,66 @@ async function saveFile(env, data) {
     response = await writeFile(env, data, sha);
   }
   if (!response.ok) throw Object.assign(new Error(ghError(response, 'تعذر نشر التعديلات')), { status: 502 });
+}
+
+// ---------- hidden records (private R2 bucket) ----------
+const HIDDEN_KEY = 'admin/hidden-records.json';
+const HIDEABLE = ['items', 'reviews', 'products'];
+
+function splitHidden(data) {
+  const visible = { ...data };
+  const hidden = [];
+  for (const collection of HIDEABLE) {
+    visible[collection] = data[collection].filter((record, index) => {
+      if (record.visible !== false) return true;
+      hidden.push({ collection, index, record });
+      return false;
+    });
+  }
+  return { visible, hidden };
+}
+
+function mergeHidden(data, hidden) {
+  const merged = { ...data };
+  for (const collection of HIDEABLE) {
+    const list = Array.isArray(data[collection]) ? [...data[collection]] : [];
+    hidden
+      .filter(entry => entry.collection === collection)
+      .sort((a, b) => a.index - b.index)
+      .forEach(entry => list.splice(Math.min(entry.index, list.length), 0, entry.record));
+    merged[collection] = list;
+  }
+  return merged;
+}
+
+async function readHidden(env) {
+  if (!env.PORTFOLIO_R2) return [];
+  const object = await env.PORTFOLIO_R2.get(HIDDEN_KEY);
+  if (!object) return [];
+  const value = await object.json();
+  return Array.isArray(value.hidden) ? value.hidden : [];
+}
+
+async function writeHidden(env, hidden) {
+  await env.PORTFOLIO_R2.put(HIDDEN_KEY, JSON.stringify({ hidden }), { httpMetadata: { contentType: 'application/json' } });
+}
+
+async function saveData(env, data) {
+  const { visible, hidden } = splitHidden(data);
+  if (!env.PORTFOLIO_R2) {
+    if (hidden.length) throw Object.assign(new Error('لا يمكن حفظ العناصر المخفية: ربط PORTFOLIO_R2 غير موجود في Cloudflare.'), { status: 503 });
+    return saveFile(env, visible);
+  }
+  const previous = await readHidden(env);
+  const changed = JSON.stringify(previous) !== JSON.stringify(hidden);
+  // Hidden records go to private storage first, so that a failed publish never loses them.
+  if (changed) await writeHidden(env, hidden);
+  try {
+    await saveFile(env, visible);
+  } catch (error) {
+    if (changed) await writeHidden(env, previous).catch(e => console.error('Hidden records not restored', e));
+    throw error;
+  }
 }
 
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
@@ -259,11 +320,11 @@ export async function onRequestPost({ request, env }) {
   try {
     if (body.action === 'load') {
       const { data } = await readFile(env);
-      return json({ data: data || emptyData(), exists: Boolean(data) });
+      return json({ data: mergeHidden(data || emptyData(), await readHidden(env)), exists: Boolean(data) });
     }
     if (body.action === 'save') {
       const clean = normalize(body.data, env);
-      await saveFile(env, clean);
+      await saveData(env, clean);
       return json({ ok: true, updatedAt: clean.updatedAt });
     }
     return json({ error: 'إجراء غير معروف.' }, 400);
