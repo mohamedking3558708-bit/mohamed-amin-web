@@ -43,38 +43,29 @@ nav button{min-height:44px;padding:0 18px;border-radius:24px;border:1px solid va
 .pay{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:15px;color:var(--soft)}
 .pay i{height:28px;width:46px;display:grid;place-items:center;background:#fff;border-radius:6px;padding:3px}.pay img{max-width:100%;max-height:20px}
 .pay span{flex:1 1 100%}
-/* demo */
-.demo{direction:ltr;background:#0d1a24;border:1px solid #45d3ee55;border-radius:20px;padding:18px;box-shadow:0 26px 60px -20px #000}
-.url{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:10px;background:#07121a;border:1px solid #45d3ee40;font:500 15px Inter,sans-serif;color:#d5f6fd;white-space:nowrap;overflow:hidden}
-.url svg{flex:none;color:var(--cyan)}
-.frames{position:relative;height:92px;margin:14px 0 6px;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:repeat(8,1fr);touch-action:pan-y}
-.frames i{background:linear-gradient(#24476b 0 42%,#d98a4f 42% 50%,#1c3448 50%);position:relative}
-.frames i:nth-child(3n+1){background:linear-gradient(#0f2f3f 0 30%,#2b7a83 30% 62%,#0d2430 62%)}
-.frames i:nth-child(3n){background:linear-gradient(#5a3a63 0 35%,#e0a06a 35% 46%,#33233d 46%)}
-.frames i::after{content:"";position:absolute;left:var(--x);bottom:0;width:46%;height:44%;background:#0a151d;clip-path:polygon(0 100%,38% 12%,56% 46%,72% 26%,100% 100%)}
-.shade{position:absolute;top:0;bottom:0;background:#050b10cc}.shade.a{left:0;width:var(--s)}.shade.b{right:0;width:calc(100% - var(--e))}
-.sel{position:absolute;top:0;bottom:0;left:var(--s);right:calc(100% - var(--e));border:3px solid var(--cyan);border-radius:8px}
-.rng{position:relative;height:44px}
-.rng input{position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
-.rng input::-webkit-slider-runnable-track{height:4px;background:transparent}
-.rng input::-moz-range-track{height:4px;background:transparent}
-.rng::before{content:"";position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ffffff24 var(--s),var(--cyan) var(--s) var(--e),#ffffff24 var(--e))}
-.rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;border:6px solid var(--cyan);cursor:grab}
-.rng input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:#fff;border:6px solid var(--cyan);cursor:grab}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font:500 15px Inter,'IBM Plex Sans Arabic',sans-serif;color:#d5f6fd}
-.bar output{font-variant-numeric:tabular-nums;margin-inline-end:auto}
-.seg{display:inline-flex;border:1px solid #45d3ee55;border-radius:10px;overflow:hidden}.seg button{border:0;background:none;min-height:44px;padding:0 14px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--cyan);color:#04222b;font-weight:600}
-.drop{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#07202a;font-weight:700;cursor:pointer}.drop:hover{background:#d5f6fd}
-.tl{position:relative;margin-top:16px;border-radius:10px;background:#07121a;padding:8px 8px 10px 40px;display:grid;gap:6px}
-.tl p{position:relative;height:38px;border-radius:5px;background:#ffffff0d}
-.tl p::before{content:attr(data-n);position:absolute;left:-30px;top:8px;font:600 14px/22px Inter,sans-serif;color:#8fb3bf}
-.tl u{position:absolute;top:0;bottom:0;border-radius:5px;background:#3a5665;text-decoration:none}
-.tl .new{background:var(--cyan);color:#04222b;font:600 14px/38px Inter,sans-serif;padding:0 8px;white-space:nowrap;overflow:hidden;animation:fall .55s cubic-bezier(.16,1,.3,1)}
-.tl .ghost{border:2px dashed #45d3ee88;background:none}
-@keyframes fall{from{transform:translateY(-120px);opacity:0;clip-path:inset(0 0 60% 0)}to{transform:none;opacity:1;clip-path:inset(0)}}
-.cap{margin-top:12px;font-size:15px;color:var(--soft);text-align:center}
 @media(max-width:860px){.hero{padding-bottom:44px}.hero .w{grid-template-columns:1fr;gap:34px}.hero .sub{font-size:17px;margin:14px 0 20px}}
-@media(max-width:480px){.demo{padding:12px;border-radius:16px}.frames{height:70px}.bar output{flex:1 1 100%}.seg,.drop{flex:1}.seg button{flex:1}}
+/* box hero (SnipDrop) */
+body>nav{position:relative;z-index:6}
+.bh{position:relative;isolation:isolate;overflow:hidden;margin-top:-78px;padding-top:78px;height:clamp(600px,min(100svh,56vw),900px)}
+.bh .set{position:absolute;z-index:-1;inset:0;overflow:hidden}
+.bh .set div{position:absolute;left:50%;bottom:0;height:min(97%,46vw);aspect-ratio:2400/1028;transform:translate(calc(-50% + var(--mx,0)*10px),calc(var(--my,0)*4px));transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.bh .set img{width:100%;height:100%;display:block;-webkit-mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 12%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 12%);mask-composite:intersect}
+.bh .set::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 24% 46% at 90% 76%,#08070cc4 30%,transparent 100%),linear-gradient(transparent 95%,var(--bg))}
+.cut{position:absolute;inset:0;width:100%;height:100%;overflow:visible;direction:ltr}.cut .o{fill:none;stroke:#35d6f5;stroke-width:5}.cut .hd{fill:#35d6f5}.cut .gp{stroke:#052a33;stroke-width:4}
+.bh .cols{display:grid;grid-template-columns:minmax(0,clamp(340px,26.8vw,500px)) 1fr minmax(0,clamp(302px,19vw,340px));height:100%;width:min(1780px,100% - 48px);margin-inline:auto}
+/* the photo leaves room at the bottom right, so English keeps the text there too */
+[dir=ltr] .bh .cols{direction:rtl}[dir=ltr] .bh .cols>*{direction:ltr}
+@media(min-width:1001px){[dir=ltr] .bh .set div{left:47%}}
+@media(min-width:1001px) and (max-width:1280px){.bh .set::after{background:radial-gradient(ellipse 30% 50% at 88% 74%,#08070ce0 45%,transparent 100%),linear-gradient(transparent 95%,var(--bg))}}
+.bh .txt{align-self:end;padding-bottom:clamp(34px,8svh,84px)}
+.bh .for{margin:0 0 10px;font-size:15.5px}.bh .for b{font-size:18px}
+.bh h1{font-size:clamp(36px,3vw,54px);line-height:1.08}.bh h1 span{display:inline-block}[dir=rtl] .bh h1{font-size:clamp(31px,3.15vw,58px);line-height:1.24}
+.bh .sub{margin-top:12px;color:#d3cadf;font-size:clamp(16.5px,1.4vw,18.5px);text-wrap:pretty}
+.card{grid-column:3;align-self:start;margin-top:clamp(16px,4svh,56px);padding:22px;border-radius:24px;background:#0b1226a6;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:inset 0 0 0 1px #ffffff2b,0 18px 40px -18px #000c}
+.card .price{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;font-size:50px}[dir=rtl] .card .price{justify-content:flex-end}.card .price s{order:-1;margin:0;font-size:25px;color:#a99fb6}
+.card .buy{width:100%}.card ul{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px;font-size:16px}.card li{display:flex;gap:10px;align-items:center}.card li svg{color:var(--green);flex:none}
+.card .pay{margin:0;gap:7px}
+@media(max-width:1000px){.bh{height:auto;padding-top:0;padding-bottom:36px}.bh .set{position:relative;height:392px;inset:auto}.bh .set div{height:334px}.bh .set::after{background:linear-gradient(transparent 92%,var(--bg))}.bh .cols{display:block;height:auto;width:calc(100% - 36px)}.bh .txt{padding:0}.bh .for{margin:8px 0 6px}.bh .sub{margin-top:6px}.card{margin-top:16px;padding:18px;background:#130f22;-webkit-backdrop-filter:none;backdrop-filter:none}.card .price{font-size:44px;margin-bottom:12px}}
 
 /* video */
 .film{background:#0a1836;padding:56px 0}
@@ -136,18 +127,18 @@ ar:{home:'الرئيسية',work:'أعمالي',rev:'آراء العملاء',st
 en:{home:'Home',work:'My Work',rev:'Reviews',store:'Store',other:'العربية',back:'All products',plug:'Plugin for',buy:'Buy ',pay:'Checkout is on Gumroad. Payment options vary by country.',film:'Watch it work',more:'More tools inside',lead:'All inside the same plugin, at the same price.',by:'by Mohamed Amin, video editor.',shop:'Editing Store',shopp:'Add-ons that make your editing faster',see:'See details',empty:'New products are coming soon.',fail:'Could not load the store. Refresh the page.',apps:['After Effects','Premiere Pro','Photoshop'],ask:'Another question?',wa:'Message me on WhatsApp',fq:'Before you buy'}};
 /* Extra content for one product, found by its title. The headline, description and tools come from the admin panel (features 1 to 4). */
 const EXTRA={snipdrop:{
-ar:{vid:'فيديو',aud:'صوت',drop:'نزّل على التايم لاين',cap:'جرّبها: حرّك البداية والنهاية، ونزّل الكليب. دي محاكاة مبسطة للفكرة.',from:'من',to:'إلى',s:'البداية',e:'النهاية',more:'ومعاها 3 أدوات بتستخدمهم في كل مشروع',r:'المحتوى عليه حقوق نشر',g:'مفيش حقوق ظاهرة',f:['فيديو','صوت','صور'],w:['مونتاج','بحث','خمول'],eg:'أرقام للتوضيح. وقت الخمول مش بيدخل في التقرير.',
+ar:{li:['ويندوز وماك','عربي وإنجليزي','التحديثات مجانية'],more:'ومعاها 3 أدوات بتستخدمهم في كل مشروع',r:'المحتوى عليه حقوق نشر',g:'مفيش حقوق ظاهرة',f:['فيديو','صوت','صور'],w:['مونتاج','بحث','خمول'],eg:'أرقام للتوضيح. وقت الخمول مش بيدخل في التقرير.',
  sp:[['البرامج','After Effects و Premiere Pro'],['النظام','Windows و macOS'],['الواجهة','عربي وإنجليزي'],['التحديثات','مجانية']],
  q:[['بتشتغل على ويندوز وماك؟','أيوه، فيه ملف تثبيت لكل نظام.'],['بتدعم أنهي مواقع؟','أكتر من 1000 موقع. الصق رابط الفيديو أو الصوت وحدد الجزء اللي عايزه.'],['هدفع تاني عشان التحديثات؟','لأ، التحديثات مجانية.'],['ولو نزل إصدار جديد من أفتر أو بريمير؟','لو الإضافة حصل فيها مشكلة مع إصدار أحدث وماشتغلتش، هينزل تحديث ويوصلك على إيميلك فورًا.'],['ولو ماشتغلتش عندي؟','تواصل معايا، ونشوف المشكلة فين ونحلها فورًا.'],['تنبيه الحقوق يكفي عشان أنشر؟','لأ. ده تنبيه مبدئي يساعدك تاخد بالك، والمسؤولية عليك إنك تتأكد من صاحب المحتوى قبل النشر.']],
  end:'الكليب الجاي، نزّله من الرابط على طول',endp:'إضافة واحدة لأفتر إفكتس وبريمير: قص من الرابط، وتنبيه الحقوق، وتنظيف المشروع، وعداد الوقت.'},
-en:{vid:'Video',aud:'Audio',drop:'Drop on timeline',cap:'Try it: move the start and end, then drop the clip. This is a simplified simulation.',from:'From',to:'to',s:'Start',e:'End',more:'Three more tools you will use on every project',r:'Under copyright',g:'No claim showing',f:['Video','Audio','Images'],w:['Editing','Research','Idle'],eg:'Example numbers. Idle time stays out of the report.',
+en:{li:['Windows and macOS','Arabic and English','Free updates'],more:'Three more tools you will use on every project',r:'Under copyright',g:'No claim showing',f:['Video','Audio','Images'],w:['Editing','Research','Idle'],eg:'Example numbers. Idle time stays out of the report.',
  sp:[['Apps','After Effects and Premiere Pro'],['System','Windows and macOS'],['Interface','Arabic and English'],['Updates','Free']],
  q:[['Does it run on Windows and Mac?','Yes. Each system has its own installer.'],['Which sites does it support?','More than 1,000. Paste the video or audio link and mark the part you want.'],['Do I pay again for updates?','No. Updates are free.'],['What if a new After Effects or Premiere version comes out?','If a newer version breaks the plugin, an update goes out and reaches you by email right away.'],['What if it does not work for me?','Contact me. We find the problem and fix it right away.'],['Is the copyright notice enough to publish?','No. It is an early warning. Confirm with the content owner before you publish.']],
  end:'Pull your next clip straight from the link',endp:'One plugin for After Effects and Premiere: clip from a link, copyright notice, project cleanup and time tracker.'}}};
 const WA='https://wa.me/201028407671',KEY='mohamedAminLanguagePreference';
 const PAY=[['visa','Visa'],['mastercard','Mastercard'],['paypal','PayPal'],['applepay','Apple Pay'],['googlepay','Google Pay']],APPS=[['ae','appAe'],['pr','appPr'],['ps','appPs']];
 const $=s=>document.querySelector(s),app=$('#app');
-let lang,list=null,failed=false,io,st={s:22,e:46,m:'v',in:1};
+let lang,list=null,failed=false,io;
 try{lang=localStorage.getItem(KEY)}catch{}
 if(!T[lang])lang=navigator.language.startsWith('ar')?'ar':'en';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -157,27 +148,27 @@ const price=p=>`<span class="price" dir="ltr">${esc(money(p.price))}${p.oldPrice
 const extra=p=>{const k=((p.title||'')+(p.title_ar||'')).toLowerCase().replace(/[^a-z0-9]/g,''),n=Object.keys(EXTRA).find(x=>k.includes(x));return n?EXTRA[n][lang]:null};
 const apps=p=>APPS.map(([k,f],i)=>p[f]?`<span><img src="${APPLOGO[k]}" alt="">${T[lang].apps[i]}</span>`:'').join('');
 const buy=(p,at='')=>`<a class="buy"${at} href="${esc(/^https?:\/\//i.test(p.buyUrl||'')?p.buyUrl:WA)}" target="_blank" rel="noopener">${T[lang].buy}${esc(tr(p,'title'))}</a>`;
-const LEN=150,fmt=v=>{const t=Math.round(v/100*LEN);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const arrow='<svg width="28" height="20" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h23M17 2l8 8-8 8"/></svg>';
-const demo=x=>`<div class="demo" id="demo"><div class="url"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></svg>https://video-site.com/episode</div>
-<div class="frames">${[8,34,20,50,12,40,26,6].map(v=>`<i style="--x:${v}%"></i>`).join('')}<span class="shade a"></span><span class="shade b"></span><span class="sel"></span></div>
-<div class="rng"><input type="range" id="rs" min="0" max="100" aria-label="${x.s}"><input type="range" id="re" min="0" max="100" aria-label="${x.e}"></div>
-<div class="bar"><output id="out" dir="auto"></output><span class="seg"><button type="button" data-m="v">${x.vid}</button><button type="button" data-m="a">${x.aud}</button></span><button type="button" class="drop" id="go">${x.drop}</button></div>
-<div class="tl" id="tl" aria-hidden="true"></div></div><p class="cap">${x.cap}</p>`;
+const tick='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>';
+/* The box photo and the trim frame drawn over the cut piece of film. If the photo changes, the frame points change with it. */
+const CUT='<svg class="cut" viewBox="0 0 2400 1028" aria-hidden="true"><polygon class="o" points="1533.6,761.8 1518.8,764.4 1503.5,766.8 1487.7,769.1 1471.4,771.4 1454.8,773.5 1437.8,775.5 1420.4,777.4 1402.7,779.1 1384.8,780.8 1366.5,782.4 1348.0,783.8 1329.2,785.1 1310.3,786.3 1291.1,787.4 1271.7,788.3 1252.2,789.1 1232.5,789.8 1212.8,790.4 1193.1,790.8 1173.3,791.2 1153.4,791.5 1133.6,791.8 1113.7,791.9 1093.8,792.0 1073.9,791.9 1054.0,791.8 1034.2,791.6 1014.4,791.3 994.7,790.9 975.0,790.6 968.5,790.4 971.7,965.5 978.2,965.7 997.6,966.1 1017.0,966.5 1036.4,966.8 1055.9,967.1 1075.3,967.3 1094.8,967.3 1114.3,967.3 1133.8,967.1 1153.2,966.8 1172.7,966.5 1192.1,966.0 1211.5,965.5 1230.7,964.8 1249.9,964.0 1269.0,963.1 1287.9,962.1 1306.6,960.9 1325.2,959.6 1343.5,958.1 1361.6,956.4 1379.4,954.7 1397.0,952.8 1414.4,950.8 1431.4,948.6 1448.1,946.4 1464.4,944.0 1480.4,941.5 1495.9,938.9 1511.0,936.1 1525.6,933.2"/><polygon class="hd" points="968.5,787.9 951.5,787.9 954.7,968.0 971.7,968.0"/><path class="gp" d="M961.6 859.0v38"/><polygon class="hd" points="1533.6,759.3 1550.6,759.3 1542.6,935.7 1525.6,935.7"/><path class="gp" d="M1538.1 828.5v38"/></svg>';
+const payIcons=()=>PAY.map(([k,n])=>`<i><img src="${LOGO[k]}" alt="${n}"></i>`).join('');
+/* keep each sentence of the headline on its own line when it fits */
+const sentences=v=>esc(v).split(/(?<=[.!?؟]) +/).map(x=>`<span>${x}</span>`).join(' ');
+const boxHero=(p,x)=>{const name=esc(tr(p,'title'));return `<section class="bh" id="bh"><div class="set"><div><img src="uploads/images/snipdrop-hero.webp" width="2400" height="1028" alt="${name}" fetchpriority="high">${CUT}</div></div>
+<div class="cols"><div class="txt"><p class="for"><b>${name}</b><span>${T[lang].plug}</span>${apps(p)}</p><h1 dir="auto">${sentences(tr(p,'f1t')||tr(p,'title'))}</h1><p class="sub" dir="auto">${esc(tr(p,'f1d'))}</p></div>
+<div class="card">${price(p)}${buy(p,' id="main"')}<ul>${x.li.map(v=>`<li>${tick}${v}</li>`).join('')}</ul><div class="pay">${payIcons()}</div></div></div></section>`};
+/* the photo leans a little with the mouse */
+function lean(){const d=$('#bh');if(!d||!matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ d.onpointermove=e=>{const r=d.getBoundingClientRect();d.style.setProperty('--mx',(.5-(e.clientX-r.left)/r.width)*2);d.style.setProperty('--my',(.5-(e.clientY-r.top)/r.height)*2)};d.onpointerleave=()=>{d.style.setProperty('--mx',0);d.style.setProperty('--my',0)}}
 const pics=x=>[`<div class="pic"><span class="sig"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.1"/></svg>${x.r}</span><span class="sig ok"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>${x.g}</span></div>`,
 `<div class="pic tidy"><ul><li>clip_final2.mp4</li><li class="x">test_old.mov</li><li>music(1).wav</li><li class="x">IMG_0033.png</li></ul>${arrow}<ul>${x.f.map(v=>`<li style="direction:inherit">${v}</li>`).join('')}</ul></div>`,
 `<div class="pic"><div class="rep">${[['78%','var(--pink)','3:40'],['18%','var(--cyan)','0:45'],['24%','#ffffff40','1:10']].map((v,i)=>`<span>${x.w[i]}</span><i style="--v:${v[0]};--c:${v[1]}"></i><b dir="ltr">${v[2]}</b>`).join('')}</div><span class="eg">${x.eg}</span></div>`];
-function track(){const w=Math.min(34,Math.max(12,(st.e-st.s)*.9)),v=st.m==='v',c=`<u class="${st.in?'new':'ghost'}" style="left:34%;width:${w}%">${st.in?fmt(st.e-st.s):''}</u>`;
- $('#tl').innerHTML=`<p data-n="V1"><u style="left:0;width:33%"></u>${v?c:''}<u style="left:70%;width:30%"></u></p><p data-n="A1"><u style="left:0;width:26%"></u>${v?'':c}<u style="left:72%;width:20%"></u></p>`}
-function startDemo(x){const d=$('#demo'),rs=$('#rs'),re=$('#re');
- const sync=()=>{d.style.setProperty('--s',st.s+'%');d.style.setProperty('--e',st.e+'%');$('#out').textContent=`${x.from} ${fmt(st.s)} ${x.to} ${fmt(st.e)}`;rs.value=st.s;re.value=st.e;rs.setAttribute('aria-valuetext',fmt(st.s));re.setAttribute('aria-valuetext',fmt(st.e));d.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.m));track()};
- rs.oninput=()=>{st.s=Math.min(+rs.value,st.e-6);st.in=0;sync()};re.oninput=()=>{st.e=Math.max(+re.value,st.s+6);st.in=0;sync()};
- d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st.m=b.dataset.m;sync()});$('#go').onclick=()=>{st.in=1;sync()};sync()}
 function product(p){const t=T[lang],x=extra(p),name=esc(tr(p,'title')),head=tr(p,'f1t'),pts=tr(p,'points').split('\n').filter(s=>s.trim());
  const tools=[2,3,4].filter(n=>tr(p,'f'+n+'t')),pic=x?pics(x):[],v=lang==='ar'?(p.videoAr||p.videoEn):(p.videoEn||p.videoAr);
- return `<section class="hero"><div class="w"><div><a class="back" href="store.html">${t.back}</a><p class="for">${head?`<b>${name}</b>`:''}${apps(p)?`<span>${t.plug}</span>${apps(p)}`:''}</p><h1 dir="auto">${head?esc(head):name}</h1>${tr(p,'f1d')?`<p class="sub" dir="auto">${esc(tr(p,'f1d'))}</p>`:'<p class="sub"></p>'}
-<div class="act">${price(p)}${buy(p,' id="main"')}</div><div class="pay">${PAY.map(([k,n])=>`<i><img src="${LOGO[k]}" alt="${n}"></i>`).join('')}<span>${t.pay}</span></div></div>
-<div>${x?demo(x):`<img class="shot" src="${esc(p.imageUrl)}" alt="${name}">`}</div></div></section>
+ return `${x?boxHero(p,x):`<section class="hero"><div class="w"><div><a class="back" href="store.html">${t.back}</a><p class="for">${head?`<b>${name}</b>`:''}${apps(p)?`<span>${t.plug}</span>${apps(p)}`:''}</p><h1 dir="auto">${head?esc(head):name}</h1>${tr(p,'f1d')?`<p class="sub" dir="auto">${esc(tr(p,'f1d'))}</p>`:'<p class="sub"></p>'}
+<div class="act">${price(p)}${buy(p,' id="main"')}</div><div class="pay">${payIcons()}<span>${t.pay}</span></div></div>
+<div><img class="shot" src="${esc(p.imageUrl)}" alt="${name}"></div></div></section>`}
 ${/^(https?:\/\/|\/api\/media\/)/i.test(v||'')?`<section class="film"><div class="w"><h2>${t.film}</h2><video src="${esc(v)}" controls playsinline preload="metadata"></video></div></section>`:''}
 ${tools.length?`<section class="more"><div class="w"><h2>${x?x.more:t.more}</h2><p class="lead">${t.lead}</p>${tools.map(n=>`<div class="tool${pic[n-2]?'':' solo'}"><div><h3 dir="auto">${esc(tr(p,'f'+n+'t'))}</h3><p dir="auto">${esc(tr(p,'f'+n+'d'))}</p></div>${pic[n-2]||''}</div>`).join('')}</div></section>`:''}
 <section class="spec"><div class="w"><dl>${x?x.sp.map(s=>`<div><dt>${s[0]}</dt><dd>${s[1]}</dd></div>`).join(''):pts.map(s=>`<div><dd dir="auto">${esc(s)}</dd></div>`).join('')}</dl></div></section>
@@ -195,7 +186,7 @@ function render(){const t=T[lang];document.documentElement.lang=lang;document.do
  if(!list){app.innerHTML=failed?`<p class="empty w">${t.fail}</p>`:'';return}
  const id=new URLSearchParams(location.search).get('p'),p=list.find(x=>x.id===id);
  if(!p){app.innerHTML=shop();return}
- document.title=tr(p,'title')+' - Mohamed Amin';app.innerHTML=product(p);if(extra(p))startDemo(extra(p));
+ document.title=tr(p,'title')+' - Mohamed Amin';app.innerHTML=product(p);lean();
  io=new IntersectionObserver(([x])=>$('#stick')?.classList.toggle('on',!x.isIntersecting&&x.boundingClientRect.top<0));io.observe($('#main'))}
 render();
 fetch('portfolio-data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{list=(d.products||[]).filter(p=>p.visible!==false)}).catch(()=>{failed=true}).finally(render);
