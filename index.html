@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mohamed Amin - Editor</title>
-<link rel="icon" type="image/png" href="logo-M.A02%20(1).png">
-<link rel="shortcut icon" type="image/png" href="logo-M.A02%20(1).png">
+<link rel="icon" type="image/png" href="brand/icon.png">
 
 <!-- Open Graph / social sharing preview.
      After publishing, set og:image to the FULL public URL, e.g. https://your-domain.com/og-image.png.
@@ -22,12 +21,23 @@
 <meta name="twitter:description" content="Video Editor | Reels &amp; YouTube">
 <meta name="twitter:image" content="https://mohamed-amin.art/og-image.png">
 <meta name="theme-color" content="#0A120F">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Aref+Ruqaa:wght@700&display=swap">
-<style>
+<link rel="preconnect" href="https://vz-f30ec6ca-f61.b-cdn.net">
+<script>
+(() => {
+  const get = k => { try { const v = localStorage.getItem(k); return v === 'ar' || v === 'en' ? v : ''; } catch { return ''; } };
+  const lang = get('mohamedAminLanguagePreference') || get('mohamedAminGeoLanguage') || ((navigator.languages || [navigator.language || '']).some(l => /^ar(?:-|$)/i.test(l)) ? 'ar' : 'en');
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const set = lang === 'ar' ? 'arabic' : 'latin';
+  for (const f of ['plex-' + set + '-400', 'plex-' + set + '-500', 'aref-' + set + '-700']) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href: 'brand/fonts/' + f + '.woff2' }));
+  window.siteData = fetch('portfolio-data.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('portfolio-data.json ' + r.status); return r.json(); });
+  window.siteData.catch(() => {});
+})();
+</script>
+<style>@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(brand/fonts/plex-arabic-400.woff2) format('woff2');unicode-range:U+600-6FF,U+750-77F,U+870-88E,U+890-891,U+897-8E1,U+8E3-8FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url(brand/fonts/plex-latin-400.woff2) format('woff2');unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-200B,U+2012-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url(brand/fonts/plex-arabic-500.woff2) format('woff2');unicode-range:U+600-6FF,U+750-77F,U+870-88E,U+890-891,U+897-8E1,U+8E3-8FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url(brand/fonts/plex-latin-500.woff2) format('woff2');unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-200B,U+2012-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(brand/fonts/plex-arabic-600.woff2) format('woff2');unicode-range:U+600-6FF,U+750-77F,U+870-88E,U+890-891,U+897-8E1,U+8E3-8FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url(brand/fonts/plex-latin-600.woff2) format('woff2');unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-200B,U+2012-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url(brand/fonts/plex-arabic-700.woff2) format('woff2');unicode-range:U+600-6FF,U+750-77F,U+870-88E,U+890-891,U+897-8E1,U+8E3-8FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url(brand/fonts/plex-latin-700.woff2) format('woff2');unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-200B,U+2012-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Aref Ruqaa';font-style:normal;font-weight:700;font-display:swap;src:url(brand/fonts/aref-arabic-700.woff2) format('woff2');unicode-range:U+600-6FF,U+750-77F,U+870-88E,U+890-891,U+897-8E1,U+8E3-8FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:'Aref Ruqaa';font-style:normal;font-weight:700;font-display:swap;src:url(brand/fonts/aref-latin-700.woff2) format('woff2');unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-200B,U+2012-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 body{margin:0;background:#0A120F}
 a{color:#A0B0A7;text-decoration:none}a:hover{color:#FFFFFF}.ct{transition:transform .2s ease,filter .2s ease}.ct:hover{transform:translateY(-4px);filter:brightness(1.12)}.ct:first-child:hover{color:#1A0F08}@media(prefers-reduced-motion:reduce){.ct{transition:none}}
-.nz{background-image:url(brand/noise.png);background-size:256px 256px}
+.nz{background-image:url(brand/grain.png);background-size:256px 256px}
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
 .w4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -52,8 +62,7 @@ a{color:#A0B0A7;text-decoration:none}a:hover{color:#FFFFFF}.ct{transition:transf
 .fd{transition:color .35s ease}
 @media(hover:hover){.fc:hover{transform:translateY(-6px);border-color:rgba(217,150,107,.55)!important;box-shadow:inset 0 4px 1px rgba(238,241,236,.13),0 22px 50px -14px rgba(217,150,107,.38)!important}.fc:hover::before{opacity:1}.fc:hover .fd{color:#E6E1D4!important}}
 @keyframes fcg{0%,28%,72%,100%{opacity:0}42%,58%{opacity:1}}
-@keyframes fct{0%,28%,72%,100%{color:#A0B0A7}42%,58%{color:#E6E1D4}}
-@media(hover:none){@supports(animation-timeline:view()){.fc{view-timeline:--fc}.fc::before{animation:fcg linear both;animation-timeline:--fc}.fd{animation:fct linear both;animation-timeline:--fc}}}
+@media(hover:none){.fd{color:#BECABF!important}@supports(animation-timeline:view()){.fc{view-timeline:--fc}.fc::before{animation:fcg linear both;animation-timeline:--fc}}}
 @media(prefers-reduced-motion:reduce){.fc,.fc::before,.fd{transition:none;animation:none}.fc:hover{transform:none}}
 
 html{scroll-behavior:smooth}
@@ -65,7 +74,7 @@ body{color:#EEF1EC}
 [dir=ltr] .nm{font-size:clamp(40px,5.9vw,112px)}
 .nv{position:relative;z-index:5}.lk a{white-space:nowrap}
 .mb{display:none;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(238,241,236,.28);background:transparent;color:#EEF1EC;cursor:pointer}
-.vd{overflow:hidden;background:#111B17}.vd video{display:block;width:100%;height:100%;object-fit:cover}
+.vd{overflow:hidden;background:#111B17 center/cover no-repeat}.vd video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}.vd video.on{opacity:1}
 .gal{gap:18px}
 [dir=ltr] .st>div:last-child{padding-inline-end:8px}
 .gc{position:relative;display:block;aspect-ratio:9/15;border-radius:20px;overflow:hidden;background:#111B17;border:1px solid rgba(238,241,236,.12);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
@@ -115,18 +124,14 @@ body{color:#EEF1EC}
   const browser = (navigator.languages || [navigator.language || '']).some(l => /^ar(?:-|$)/i.test(l)) ? 'ar' : 'en';
   let chosen = false;
   setLanguage(known || browser);
-  if (!known) (async () => {
-    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 2500);
-    try {
-      const r = await fetch('https://ipapi.co/json/', { cache: 'no-store', signal: stop.signal });
-      if (!r.ok) return;
-      const code = String((await r.json()).country_code || '').toUpperCase();
-      if (!code) return;
-      const lang = ARAB.has(code) ? 'ar' : 'en';
-      store.set(GEO, lang);
-      if (!chosen && lang !== document.documentElement.lang) setLanguage(lang);
-    } catch {} finally { clearTimeout(timer); }
-  })();
+  // First visit only: the country comes from Cloudflare itself, on this same address.
+  if (!known) fetch('/cdn-cgi/trace', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(text => {
+    const code = (/^loc=([A-Z]{2})$/m.exec(text) || [])[1];
+    if (!code || code === 'XX' || code === 'T1') return;
+    const lang = ARAB.has(code) ? 'ar' : 'en';
+    store.set(GEO, lang);
+    if (!chosen && lang !== document.documentElement.lang) setLanguage(lang);
+  }).catch(() => {});
   $('langToggle').addEventListener('click', () => {
     chosen = true;
     const next = document.documentElement.lang === 'en' ? 'ar' : 'en';
@@ -141,19 +146,50 @@ body{color:#EEF1EC}
   document.addEventListener('keydown', event => { if (event.key === 'Escape') toggleMenu(false); });
 
   // ---------- content managed from admin.html ----------
-  const isMedia = v => /^\/api\/media\/(?:video|image)-[0-9a-f-]{36}\.[a-z0-9]{1,8}$/i.test(String(v || '').trim());
+  // Pictures: a small copy from this site first, the original upload if there is no small copy.
+  const UPLOAD = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/mohamed-amin-web\/.+?\/(uploads\/images\/(image-[0-9a-f-]{36})\.(?:jpe?g|png|webp|gif|avif))$/i;
+  const attr = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const pic = (url, small = true) => { const m = UPLOAD.exec(String(url || '').trim()); return m ? `src="${small ? `uploads/thumbs/${m[2]}.webp` : m[1]}" data-full="${attr(url)}"` : `src="${attr(url)}"`; };
+  document.addEventListener('error', event => { const img = event.target, full = img && img.dataset ? img.dataset.full : ''; if (full && img.tagName === 'IMG') { delete img.dataset.full; img.src = full; } }, true);
+  // Videos live on Bunny: the same address gives a still (.jpg), the adaptive stream (.m3u8) or one fixed quality (?q=480).
+  const HOSTED = /^\/api\/media\/video-[0-9a-f-]{36}\.[a-z0-9]{1,8}$/i;
+  const variant = (url, ext, q) => url.replace(/\.[a-z0-9]{1,8}$/i, '.' + ext) + (q ? '?q=' + q : '');
+  const net = navigator.connection || {};
+  const slowNet = () => Boolean(net.saveData) || /2g|3g/.test(net.effectiveType || '');
+  const weakDevice = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
+  const isMedia = v => HOSTED.test(String(v || '').trim());
   // Videos stop while they are off screen, so the page stays light.
-  const watcher = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(e => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { rootMargin: '80px' }) : null;
+  const run = video => { if (video.getAttribute('src')) video.play().catch(() => {}); };
+  const watcher = 'IntersectionObserver' in window ? new IntersectionObserver(list => list.forEach(e => { e.target.dataset.seen = e.isIntersecting ? '1' : ''; e.isIntersecting ? run(e.target) : e.target.pause(); })) : null;
   function fill(box, item) {
     const url = item ? item.url : '';
     if (box.dataset.url === url) return;
     box.dataset.url = url;
     const before = box.querySelector('video');
-    if (before) { watcher?.unobserve(before); before.removeAttribute('src'); before.load(); }
-    box.innerHTML = url ? `<video src="${esc(url)}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>` : '';
-    const video = box.querySelector('video');
-    if (video) { video.muted = true; watcher ? watcher.observe(video) : video.play().catch(() => {}); }
+    if (before) { watcher?.unobserve(before); before.removeAttribute('src'); before.load(); before.remove(); }
+    // The still shows at once; the video fades in over it when it is really playing.
+    box.style.backgroundImage = url ? `url("${variant(url, 'jpg')}")` : '';
+    if (!url || net.saveData) return;
+    const video = document.createElement('video');
+    for (const name of ['muted', 'loop', 'playsinline', 'disablepictureinpicture']) video.setAttribute(name, '');
+    video.muted = true; video.preload = 'auto'; video.tabIndex = -1; video.setAttribute('aria-hidden', 'true');
+    video.addEventListener('playing', () => video.classList.add('on'));
+    box.append(video);
+    // The quality follows the real size of the card on this screen.
+    const need = box.clientWidth * Math.min(window.devicePixelRatio || 1, 3), low = slowNet() || weakDevice;
+    let q = low || need <= 540 && matchMedia('(max-width:900px)').matches ? 360 : 480;
+    const load = () => { if (box.dataset.url !== url) return; video.src = variant(url, 'mp4', q); if (!watcher || video.dataset.seen) run(video); };
+    video.addEventListener('loadedmetadata', () => { if (!low && q < 720 && video.videoWidth < need * .75) { q = 720; load(); } });
+    video.addEventListener('error', () => { if (q !== 720) { q = 720; load(); } });
+    watcher?.observe(video);
+    afterPaint(load);
   }
+  // Text, fonts and stills come first, the videos right after them.
+  const afterPaint = job => {
+    let done = false;
+    const go = () => { if (!done) { done = true; setTimeout(job, 60); } };
+    if (document.readyState === 'complete') go(); else { window.addEventListener('load', go, { once: true }); setTimeout(go, 1500); }
+  };
   function heroVideos(all) {
     const list = (Array.isArray(all) ? all : []).filter(v => v && isMedia(v.url));
     const phone = matchMedia('(max-width:640px),(max-width:900px) and (max-aspect-ratio:9/10)');
@@ -163,22 +199,21 @@ body{color:#EEF1EC}
     const paint = () => {
       const side = list.filter(v => phone.matches ? v.showMobile !== false : v.showDesktop !== false).slice(0, 2);
       const third = stacked.matches ? list.find(v => !side.includes(v)) : null;
-      fill(left, side[0]); fill(right, side[1]); fill(center, third);
       left.style.display = side[0] ? '' : 'none'; right.style.display = side[1] ? '' : 'none'; center.style.display = third ? '' : 'none';
+      fill(left, side[0]); fill(right, side[1]); fill(center, third);
     };
     paint(); phone.addEventListener('change', paint); stacked.addEventListener('change', paint);
   }
   function homeWork(items) {
     // The four newest works that are marked "show on home".
     const list = (Array.isArray(items) ? items : []).filter(i => i && i.type === 'video' && i.videoUrl && i.visible !== false && i.showOnHome !== false).slice(-4).reverse();
-    $('homeWork').innerHTML = list.map(i => `<a class="gc" href="work.html#${encodeURIComponent(i.id)}" aria-label="${esc(i.title)}">${i.thumbnailUrl ? `<img src="${esc(i.thumbnailUrl)}" alt="" loading="lazy" decoding="async">` : `<video src="${esc(i.videoUrl)}#t=0.1" muted playsinline preload="metadata" tabindex="-1" style="width:100%;height:100%;object-fit:cover"></video>`}<span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l12-7.500z"/></svg></span></a>`).join('');
+    $('homeWork').innerHTML = list.map(i => `<a class="gc" href="work.html#${encodeURIComponent(i.id)}" aria-label="${esc(i.title)}"><img ${i.thumbnailUrl ? pic(i.thumbnailUrl) : isMedia(i.videoUrl) ? `src="${variant(i.videoUrl, 'jpg')}"` : ''} alt="" loading="lazy" decoding="async"><span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l12-7.500z"/></svg></span></a>`).join('');
   }
   function homeReviews(reviews) {
     const list = (Array.isArray(reviews) ? reviews : []).filter(r => r && r.visible !== false && r.mode === 'image' && r.imageUrl).slice(0, 3);
-    $('homeReviews').innerHTML = list.slice().reverse().map(r => `<img src="${esc(r.imageUrl)}" alt="" loading="lazy" decoding="async">`).join('');
+    $('homeReviews').innerHTML = list.slice().reverse().map(r => `<img ${pic(r.imageUrl)} alt="" loading="lazy" decoding="async">`).join('');
   }
-  fetch('portfolio-data.json?v=' + Date.now(), { cache: 'no-store' })
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  window.siteData
     .then(d => { heroVideos(d.heroVideos); homeWork(d.items); homeReviews(d.reviews); })
     .catch(error => { console.error('portfolio-data.json', error); heroVideos([]); });
 })();
