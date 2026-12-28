@@ -115,6 +115,32 @@ footer{padding:26px 0 40px;color:var(--soft);font-size:15px}
 .tool.solo{grid-template-columns:1fr}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}.grid a{display:grid;align-content:start;gap:8px;text-decoration:none;padding-bottom:18px;border-radius:20px;overflow:hidden;background:var(--panel);transition:background .2s}.grid a:hover{background:#211a2d}.grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.grid h2{font-size:20px;line-height:1.4;padding:6px 18px 0}.grid .price{font-size:26px;padding:0 18px}
 .empty{padding:90px 0;text-align:center;color:var(--soft)}
+
+/* ===== paying from Egypt ===== */
+.eglink{margin-top:10px}.egways{margin:8px 0 16px;text-align:center;font-size:14.5px;line-height:1.5;color:var(--soft)}
+/* a streak of light crosses the button when the mouse comes over it */
+.buy{position:relative;overflow:hidden}
+.buy::after{content:"";position:absolute;inset:-20% auto -20% 0;width:45%;background:linear-gradient(90deg,transparent,#ffffffb3 50%,transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none}
+.buy:hover::after,.buy:focus-visible::after{transform:translateX(360%) skewX(-20deg);transition:transform .75s cubic-bezier(.3,.1,.3,1)}
+@media (prefers-reduced-motion:reduce){.buy::after{display:none}}
+.egypt{padding:64px 0;background:linear-gradient(to bottom,#08070c,#24123a 55%,#120d1c)}
+.egypt .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 64px;align-items:center}
+.egypt h2{font-size:clamp(30px,4vw,46px);line-height:1.15}[dir=rtl] .egypt h2{font-size:clamp(26px,3.2vw,38px);line-height:1.35}
+.egypt .lead{color:var(--soft);margin-top:10px;max-width:48ch}
+.egypt ol{list-style:none;counter-reset:s;margin:26px 0 0;padding:0;display:grid}
+.egypt li{counter-increment:s;position:relative;padding:0 0 20px;padding-inline-start:52px}.egypt li:last-child{padding-bottom:0}
+.egypt li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid #e879f980;background:#1f1130;color:#f3c4fb;font:600 15px Inter,sans-serif;z-index:1}
+.egypt li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:17px;top:34px;bottom:0;width:1px;background:var(--line)}
+.egypt li b{display:block;font-weight:600;line-height:34px}.egypt li span{color:var(--soft);font-size:16px}
+.egbox{margin:0;border:0;padding:28px;border-radius:24px;background:linear-gradient(to bottom,#1d1530,#2a1743 50%,#471f63);box-shadow:inset 0 0 0 1px #eef1ec1c,inset 0 4px 1px #eef1ec21,0 24px 50px -24px #000}
+.egbox>p{font-weight:600;font-size:18px;margin-bottom:14px}
+.ways{display:grid;gap:10px;margin-bottom:18px}
+.ways label{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:16px;background:#08070c80;box-shadow:inset 0 0 0 1px #eef1ec1c;cursor:pointer;transition:background .2s}
+.ways label:hover{background:#08070cb3}.ways label:has(:checked){background:#08070ccc;box-shadow:inset 0 0 0 2px var(--pink)}
+.ways label:has(:focus-visible){outline:3px solid var(--cyan);outline-offset:3px}.ways input{appearance:none;-webkit-appearance:none;outline:0;flex:none;width:22px;height:22px;margin:0;border-radius:50%;border:2px solid #a99fb6}.ways input:checked{border:7px solid var(--pink)}
+.ways svg{flex:none;color:var(--cyan)}.ways b{display:block;font-weight:600;line-height:1.4}.ways span span{color:var(--soft);font-size:15px}.ways label>span{flex:1}.ways span span{display:block;line-height:1.55}
+.egbox .buy{width:100%}.egbox .note{font-weight:400;margin-bottom:0;margin-top:14px;font-size:15px;color:#e3d6f0}
+@media(max-width:860px){.egypt{padding:48px 0}.egypt .w{grid-template-columns:minmax(0,1fr)}.egbox{padding:20px 16px}.egbox .buy{font-size:17px;padding-inline-start:20px}}
 </style></head><body>
 <nav class="w"><a class="logo" href="index.html"><img src="logo-white.png" alt="Mohamed Amin" width="60" height="40"></a><div id="links"></div></nav>
 <main id="app"></main>
@@ -135,6 +161,24 @@ en:{li:['Windows and macOS','Arabic and English','Free updates'],more:'Three mor
  sp:[['Apps','After Effects and Premiere Pro'],['System','Windows and macOS'],['Interface','Arabic and English'],['Updates','Free']],
  q:[['Does it run on Windows and Mac?','Yes. Each system has its own installer.'],['Which sites does it support?','More than 1,000. Paste the video or audio link and mark the part you want.'],['Do I pay again for updates?','No. Updates are free.'],['What if a new After Effects or Premiere version comes out?','If a newer version breaks the plugin, an update goes out and reaches you by email right away.'],['What if it does not work for me?','Contact me. We find the problem and fix it right away.'],['Is the copyright notice enough to publish?','No. It is an early warning. Confirm with the content owner before you publish.']],
  end:'Pull your next clip straight from the link',endp:'One plugin for After Effects and Premiere: clip from a link, copyright notice, project cleanup and time tracker.'}}};
+/* Paying from inside Egypt: the visitor picks a method and WhatsApp opens with the message already written. */
+const EG={ar:{l1:'الدفع من داخل مصر',l2:'من أي محفظة إلكترونية أو إنستا باي',h:'الدفع من داخل مصر',lead:'لا تحتاج إلى بطاقة بنكية. ادفع بالجنيه المصري، وأكمل الطلب معي مباشرةً عبر واتساب.',
+ st:[['اختر طريقة الدفع وراسلني','تُفتح محادثة واتساب والرسالة مكتوبة وجاهزة للإرسال.'],['تصلك تفاصيل الدفع','أرسل إليك المبلغ بالجنيه ورقم التحويل.'],['أرسل صورة التحويل وبريدك الإلكتروني','تصلك الإضافة بعد التأكد من التحويل، وتصلك التحديثات على بريدك.']],
+ pick:'اختر طريقة الدفع',ways:[['محفظة إلكترونية','فودافون كاش، أورنج كاش، اتصالات كاش، وي باي، أو أي محفظة أخرى'],['إنستا باي','تحويل من تطبيق إنستا باي']],btn:'تواصل عبر واتساب',note:'هل لديك سؤال قبل الدفع؟ اكتبه لي في المحادثة نفسها.',
+ msg:(n,w)=>`السلام عليكم، أريد شراء إضافة ${n} والدفع عن طريق ${w}. برجاء إرسال تفاصيل الدفع.`},
+en:{l1:'Paying from Egypt',l2:'Any mobile wallet or InstaPay',h:'Paying from Egypt',lead:'No bank card needed. Pay in Egyptian pounds and complete the order with me on WhatsApp.',
+ st:[['Pick a method and message me','WhatsApp opens with the message already written.'],['Get the payment details','I send you the amount in pounds and the transfer number.'],['Send the transfer screenshot and your email','You get the plugin once the transfer is confirmed, and updates reach your email.']],
+ pick:'Choose how to pay',ways:[['Mobile wallet','Vodafone Cash, Orange Cash, Etisalat Cash, WE Pay or any other wallet'],['InstaPay','Transfer from the InstaPay app']],btn:'Message me on WhatsApp',note:'Have a question before you pay? Ask it in the same chat.',
+ msg:(n,w)=>`Hello, I would like to buy ${n} and pay by ${w}. Please send me the payment details.`}};
+let way=0;
+const I=d=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const wayIcon=[I('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3M9.5 9.5h5M12.5 7l2.5 2.5-2.5 2.5"/>'),I('<path d="M4 8.5h15M15.5 5 19 8.5 15.5 12M20 15.5H5M8.5 12 5 15.5 8.5 19"/>')];
+const chat='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.500 19z"/><path d="M9 11h6M9 14h4"/></svg>';
+const waLink=p=>WA+'?text='+encodeURIComponent(EG[lang].msg(tr(p,'title'),EG[lang].ways[way][0]));
+const egLink=()=>`<a class="buy eglink" href="#egypt">${EG[lang].l1}</a><p class="egways">${EG[lang].l2}</p>`;
+const egypt=p=>{const e=EG[lang];return `<section class="egypt" id="egypt"><div class="w"><div><h2>${e.h}</h2><p class="lead">${e.lead}</p><ol>${e.st.map(v=>`<li><b>${v[0]}</b><span>${v[1]}</span></li>`).join('')}</ol></div>
+<div class="egbox"><p id="pick">${e.pick}</p><div class="ways" role="radiogroup" aria-labelledby="pick">${e.ways.map((v,i)=>`<label><input type="radio" name="way" id="way${i}" value="${i}"${i===way?' checked':''}><span><b>${v[0]}</b><span>${v[1]}</span></span>${wayIcon[i]}</label>`).join('')}</div>
+<a class="buy" id="egbuy" href="${esc(waLink(p))}" target="_blank" rel="noopener">${e.btn}${chat}</a><p class="note">${e.note}</p></div></div></section>`};
 const WA='https://wa.me/201028407671',KEY='mohamedAminLanguagePreference';
 const PAY=[['visa','Visa'],['mastercard','Mastercard'],['paypal','PayPal'],['applepay','Apple Pay'],['googlepay','Google Pay']],APPS=[['ae','appAe'],['pr','appPr'],['ps','appPs']];
 const $=s=>document.querySelector(s),app=$('#app');
@@ -157,7 +201,7 @@ const payIcons=()=>PAY.map(([k,n])=>`<i><img src="${LOGO[k]}" alt="${n}"></i>`).
 const sentences=v=>esc(v).split(/(?<=[.!?؟]) +/).map(x=>`<span>${x}</span>`).join(' ');
 const boxHero=(p,x)=>{const name=esc(tr(p,'title'));return `<section class="bh" id="bh"><div class="set"><div><img src="uploads/images/snipdrop-hero.webp" width="2400" height="1028" alt="${name}" fetchpriority="high">${CUT}</div></div>
 <div class="cols"><div class="txt"><p class="for"><b>${name}</b><span>${T[lang].plug}</span>${apps(p)}</p><h1 dir="auto">${sentences(tr(p,'f1t')||tr(p,'title'))}</h1><p class="sub" dir="auto">${esc(tr(p,'f1d'))}</p></div>
-<div class="card">${price(p)}${buy(p,' id="main"')}<ul>${x.li.map(v=>`<li>${tick}${v}</li>`).join('')}</ul><div class="pay">${payIcons()}</div></div></div></section>`};
+<div class="card">${price(p)}${buy(p,' id="main"')}${egLink()}<div class="pay">${payIcons()}</div></div></div></section>`};
 /* the photo leans a little with the mouse */
 function lean(){const d=$('#bh');if(!d||!matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  d.onpointermove=e=>{const r=d.getBoundingClientRect();d.style.setProperty('--mx',(.5-(e.clientX-r.left)/r.width)*2);d.style.setProperty('--my',(.5-(e.clientY-r.top)/r.height)*2)};d.onpointerleave=()=>{d.style.setProperty('--mx',0);d.style.setProperty('--my',0)}}
@@ -172,6 +216,7 @@ function product(p){const t=T[lang],x=extra(p),name=esc(tr(p,'title')),head=tr(p
 ${/^(https?:\/\/|\/api\/media\/)/i.test(v||'')?`<section class="film"><div class="w"><h2>${t.film}</h2><video src="${esc(v)}" controls playsinline preload="metadata"></video></div></section>`:''}
 ${tools.length?`<section class="more"><div class="w"><h2>${x?x.more:t.more}</h2><p class="lead">${t.lead}</p>${tools.map(n=>`<div class="tool${pic[n-2]?'':' solo'}"><div><h3 dir="auto">${esc(tr(p,'f'+n+'t'))}</h3><p dir="auto">${esc(tr(p,'f'+n+'d'))}</p></div>${pic[n-2]||''}</div>`).join('')}</div></section>`:''}
 <section class="spec"><div class="w"><dl>${x?x.sp.map(s=>`<div><dt>${s[0]}</dt><dd>${s[1]}</dd></div>`).join(''):pts.map(s=>`<div><dd dir="auto">${esc(s)}</dd></div>`).join('')}</dl></div></section>
+${x?egypt(p):''}
 ${x?`<section class="faq"><div class="w"><div><h2>${t.fq}</h2><p class="ask">${t.ask} <a href="${WA}" target="_blank" rel="noopener">${t.wa}</a></p></div><div>${x.q.map((q,i)=>`<details${i?'':' open'}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div></div></section>`:''}
 <section class="end"><div class="w"><div><h2 dir="auto">${x?x.end:name}</h2><p>${x?x.endp:''}</p><div class="act">${price(p)}${buy(p,' style="flex:0 1 auto"')}</div></div><img src="${esc(p.imageUrl)}" alt="${name}" loading="lazy"></div></section>
 <footer class="w">${name} ${t.by}</footer><div class="stick" id="stick">${price(p)}${buy(p)}</div>`}
@@ -187,6 +232,8 @@ function render(){const t=T[lang];document.documentElement.lang=lang;document.do
  const id=new URLSearchParams(location.search).get('p'),p=list.find(x=>x.id===id);
  if(!p){app.innerHTML=shop();return}
  document.title=tr(p,'title')+' - Mohamed Amin';app.innerHTML=product(p);lean();
+ document.querySelectorAll('[name=way]').forEach(e=>e.onchange=()=>{way=+e.value;$('#egbuy').href=waLink(p)});
+ $('.eglink')?.addEventListener('click',e=>{e.preventDefault();$('#egypt').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
  io=new IntersectionObserver(([x])=>$('#stick')?.classList.toggle('on',!x.isIntersecting&&x.boundingClientRect.top<0));io.observe($('#main'))}
 render();
 fetch('portfolio-data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{list=(d.products||[]).filter(p=>p.visible!==false)}).catch(()=>{failed=true}).finally(render);
