@@ -140,7 +140,7 @@ nav{height:auto!important;padding:22px 0;border:0!important;position:relative;z-
   // cap: sharp for the size of the player, never more than it can show (extra pixels only make weak devices drop frames).
   // start: the best quality under the cap that this connection can carry from the first second.
   const choose = (levels, width) => {
-    const need = (width || 400) * Math.min(window.devicePixelRatio || 1, 2) * (weakDevice ? 1 : 1.6), rate = speed();
+    const sharp = (width || 400) * Math.min(window.devicePixelRatio || 1, 2) * 1.6, need = Math.max(700, weakDevice ? Math.min(sharp, 860) : sharp), rate = speed();
     const fit = levels.findIndex(l => l.width >= need), cap = fit < 0 ? levels.length - 1 : fit;
     let start = cap;
     while (start > 0 && (levels[start].averageBitrate || levels[start].bitrate) * 1.25 > rate) start--;
