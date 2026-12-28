@@ -2,6 +2,7 @@ const OWNER = 'mohamedking3558708-bit';
 const REPO = 'mohamed-amin-web';
 const BRANCH = 'main';
 const MAX_IMAGE = 8 * 1024 * 1024;
+const MAX_THUMB = 400 * 1024;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -56,20 +57,29 @@ export async function onRequestPost({ request, env }) {
   const owner = String(env.GITHUB_OWNER || OWNER).trim();
   const repo = String(env.GITHUB_REPO || REPO).trim();
   const branch = String(env.GITHUB_BRANCH || BRANCH).trim();
-  const key = `image-${crypto.randomUUID()}.${ext}`;
+  const id = `image-${crypto.randomUUID()}`;
+  const key = `${id}.${ext}`;
   const repoPath = `uploads/images/${key}`;
+
+  const save = (path, bytes) => fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`, {
+    method: 'PUT',
+    headers: ghHeaders(env, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      message: `Upload portfolio image ${path.split('/').pop()}`,
+      content: base64FromBytes(bytes),
+      branch,
+    }),
+  });
+
+  // Optional small WebP copy for the grids. The site falls back to the full picture when it is missing.
+  const small = form.get('thumb');
+  if (small && typeof small.arrayBuffer === 'function' && small.type === 'image/webp' && small.size > 0 && small.size <= MAX_THUMB) {
+    try { await save(`uploads/thumbs/${id}.webp`, new Uint8Array(await small.arrayBuffer())); } catch {}
+  }
 
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const response = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${repoPath}`, {
-      method: 'PUT',
-      headers: ghHeaders(env, { 'Content-Type': 'application/json' }),
-      body: JSON.stringify({
-        message: `Upload portfolio image ${key}`,
-        content: base64FromBytes(bytes),
-        branch,
-      }),
-    });
+    const response = await save(repoPath, bytes);
     let result = {};
     try { result = await response.json(); } catch {}
     if (!response.ok) {

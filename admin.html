@@ -122,8 +122,22 @@
   return result;
  }
  function putFile(file,uploadUrl,label,contentType){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',uploadUrl);xhr.setRequestHeader('Content-Type',contentType);xhr.upload.onprogress=e=>{if(e.lengthComputable){notice.textContent=`جارٍ رفع ${label}: ${Math.round(e.loaded/e.total*100)}%`;notice.className='notice show info';}};xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error(`رفض تخزين الملف (${xhr.status}). راجع إعداد CORS في R2.`));xhr.onerror=()=>reject(new Error('فشل الاتصال بـ R2. راجع إعداد CORS في إعدادات الحاوية.'));xhr.onabort=()=>reject(new Error('تم إلغاء الرفع.'));xhr.send(file);});}
- function uploadImage(file,type){return new Promise((resolve,reject)=>{
+ // A small WebP copy of the picture for the grids, so visitors do not download the full size just to see a card.
+ async function smallCopy(file,type){
+  if(type==='image/gif')return null;
+  try{
+   const img=await createImageBitmap(file,{imageOrientation:'from-image'}),width=Math.min(img.width,img.height/img.width>1.7?640:760);
+   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=Math.round(img.height*width/img.width);
+   const pen=canvas.getContext('2d');pen.imageSmoothingQuality='high';pen.drawImage(img,0,0,canvas.width,canvas.height);img.close();
+   const blob=await new Promise(done=>canvas.toBlob(done,'image/webp',.82));
+   return blob&&blob.type==='image/webp'?blob:null;
+  }catch{return null}
+ }
+ async function uploadImage(file,type){
+  const small=await smallCopy(file,type);
+  return new Promise((resolve,reject)=>{
   const fd=new FormData();fd.append('file',new File([file],file.name,{type}));
+  if(small)fd.append('thumb',new File([small],'thumb.webp',{type:'image/webp'}));
   const xhr=new XMLHttpRequest();xhr.open('POST','/api/image-upload');xhr.setRequestHeader('X-Admin-Password',adminPassword);
   xhr.upload.onprogress=e=>{if(e.lengthComputable){notice.textContent=`جارٍ رفع ${file.name}: ${Math.round(e.loaded/e.total*100)}%`;notice.className='notice show info';}};
   xhr.onload=()=>{let r={};try{r=JSON.parse(xhr.responseText)}catch{}if(xhr.status>=200&&xhr.status<300&&r.mediaUrl)resolve(r.mediaUrl);else reject(new Error(r.error||`تعذر رفع الصورة (${xhr.status}).`));};

@@ -1,0 +1,29 @@
+Fonts: IBM Plex Sans Arabic, Aref Ruqaa, Barlow Condensed and Inter, under the SIL Open Font License 1.1.
+
+==== aref-ruqaa-6.0.0
+Copyright 2015-2020 The Aref Ruqaa Project Authors (https://github.com/alif-type/aref-ruqaa), with Reserved Font Name EURM10.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+
+==== barlow-condensed-6.0.1
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+
+==== ibm-plex-sans-arabic-6.0.0
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+
+==== inter-6.0.1
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+
+https://openfontlicense.org
+
+hls-1.7.5.js: hls.js, Copyright (c) 2017 Dailymotion, Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0

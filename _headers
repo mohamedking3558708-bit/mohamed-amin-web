@@ -1,0 +1,7 @@
+# The visitor's browser keeps these files and shows them at once on the next visit, then checks for a newer copy in the background.
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/uploads/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/logo-white.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
