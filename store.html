@@ -177,9 +177,41 @@ const APPLOGO={"ae": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53
   let hlsReady;
   const loadHls = () => hlsReady || (hlsReady = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'brand/hls-1.7.5.js'; s.onload = () => ok(window.Hls); s.onerror = () => { hlsReady = null; no(new Error('hls')); }; document.head.append(s); }));
   const nativeHls = /Apple/.test(navigator.vendor || '') && Boolean(document.createElement('video').canPlayType('application/vnd.apple.mpegurl'));
+  // What this connection can carry, learned from the player file itself and then from every video that was watched.
+  let known = 0;
+  const speed = () => {
+    if (known) return known;
+    const own = performance.getEntriesByType('resource').find(e => e.name.endsWith('hls-1.7.5.js'));
+    const ms = own && own.transferSize > 6e4 ? own.responseEnd - own.responseStart : 0;
+    return ms > 0 ? Math.min(own.transferSize * 8e3 / ms * 1.5, 1e7) : slowNet() ? 9e5 : 4e6;
+  };
+  // cap: sharp for the size of the player, never more than it can show (extra pixels only make weak devices drop frames).
+  // start: the best quality under the cap that this connection can carry from the first second.
+  const choose = (levels, width) => {
+    const need = (width || 400) * Math.min(window.devicePixelRatio || 1, 2) * (weakDevice ? 1 : 1.6), rate = speed();
+    const fit = levels.findIndex(l => l.width >= need), cap = fit < 0 ? levels.length - 1 : fit;
+    let start = cap;
+    while (start > 0 && (levels[start].averageBitrate || levels[start].bitrate) * 1.25 > rate) start--;
+    return { cap, start };
+  };
+  // Gets a video ready before the click: its lists, and with a mouse over it also the first seconds.
+  const warmed = new Map();
+  async function warm(url, width, full) {
+    if (!HOSTED.test(url) || net.saveData || (warmed.get(url) || 0) >= (full ? 2 : 1)) return;
+    warmed.set(url, full ? 2 : 1);
+    try {
+      const main = await fetch(variant(url, 'm3u8'));
+      if (!main.ok || nativeHls) return;
+      const num = (text, name) => Number((new RegExp('(?:^|,)' + name + '=(\\d+)').exec(text) || [])[1]) || 0;
+      const levels = [...(await main.text()).matchAll(/#EXT-X-STREAM-INF:([^\n]*)\n([^\n#]+)/g)].map(m => ({ width: num(m[1], 'RESOLUTION'), bitrate: num(m[1], 'BANDWIDTH'), averageBitrate: num(m[1], 'AVERAGE-BANDWIDTH'), uri: m[2].trim() })).sort((a, b) => a.bitrate - b.bitrate);
+      if (!levels.length) return;
+      const list = await fetch(new URL(levels[choose(levels, width).start].uri, main.url)), first = (await list.text()).split('\n').find(line => line.trim() && line[0] !== '#');
+      if (full && first) await (await fetch(new URL(first.trim(), list.url))).arrayBuffer();
+    } catch {}
+  }
   function stream(video, url, { ready = () => {}, preview = false } = {}) {
     let hls = null, gone = false, tries = 0;
-    const stop = () => { gone = true; if (hls) hls.destroy(); hls = null; video.removeAttribute('src'); video.load(); };
+    const stop = () => { gone = true; if (hls) { if (hls.latestLevelDetails && video.currentTime > 3) known = hls.bandwidthEstimate || known; hls.destroy(); } hls = null; video.removeAttribute('src'); video.load(); };
     const file = at => {
       if (gone) return;
       const low = slowNet() || weakDevice;
@@ -197,15 +229,11 @@ const APPLOGO={"ae": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53
     loadHls().then(Hls => {
       if (gone) return;
       if (!Hls || !Hls.isSupported()) return file();
-      // First guess only; after the first seconds the measured speed decides. A normal connection never opens on a blurry picture.
-      const speed = slowNet() ? 9e5 : net.downlink >= 5 ? 6e6 : 3e6;
-      hls = new Hls({ testBandwidth: false, startFragPrefetch: true, abrEwmaDefaultEstimate: speed, capLevelOnFPSDrop: true, maxBufferLength: preview ? 4 : 30, maxMaxBufferLength: 60, backBufferLength: 30 });
+      hls = new Hls({ testBandwidth: false, startFragPrefetch: true, abrEwmaDefaultEstimate: speed(), capLevelOnFPSDrop: true, maxBufferLength: preview ? 4 : 30, maxMaxBufferLength: 60, backBufferLength: 30 });
       if (preview) video.addEventListener('play', () => { if (hls) hls.config.maxBufferLength = 30; }, { once: true });
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        // Sharp for the size of the player, never more than it can show: extra pixels only make weak devices drop frames.
-        const need = (video.clientWidth || 400) * Math.min(window.devicePixelRatio || 1, 2) * (weakDevice ? 1 : 1.6);
-        const fit = hls.levels.findIndex(l => l.width >= need);
-        hls.autoLevelCapping = fit < 0 ? hls.levels.length - 1 : fit;
+        const { cap, start } = choose(hls.levels, video.clientWidth);
+        hls.autoLevelCapping = cap; hls.startLevel = start;
         ready();
       });
       hls.on(Hls.Events.ERROR, (_, data) => {
