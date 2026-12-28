@@ -21,7 +21,14 @@ export async function onRequest({ request, env, params }) {
   }
 
   const host = cleanHostname(env.BUNNY_CDN_HOSTNAME);
-  if (!host) return response('BUNNY_CDN_HOSTNAME is not configured.', 503);
+  if (!host) {
+    // Draft (preview) deployments have no Bunny settings, so they borrow the videos of the live site.
+    const live = 'mohamed-amin.art';
+    if (new URL(request.url).hostname.endsWith('.pages.dev')) {
+      return new Response(null, { status: 302, headers: { Location: `https://${live}/api/media/${key}`, 'Cache-Control': 'no-store' } });
+    }
+    return response('BUNNY_CDN_HOSTNAME is not configured.', 503);
+  }
 
   const guid = match[1];
   const target = `https://${host}/${guid}/play_720p.mp4`;
