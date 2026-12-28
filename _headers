@@ -1,9 +1,7 @@
-# Files that never change under the same name stay in the visitor's browser.
-/brand/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
-/brand/hls-1.7.5.js
-  Cache-Control: public, max-age=31536000, immutable
+# The visitor's browser keeps these files and shows them at once on the next visit, then checks for a newer copy in the background.
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 /uploads/*
-  Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 /logo-white.png
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
