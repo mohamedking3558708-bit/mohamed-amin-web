@@ -63,7 +63,7 @@ body>nav{position:relative;z-index:6}
 .bh .set div{position:absolute;left:50%;bottom:0;height:min(97%,46vw);aspect-ratio:2400/1028;transform:translate(calc(-50% + var(--mx,0)*10px),calc(var(--my,0)*4px));transition:transform .6s cubic-bezier(.16,1,.3,1)}
 .bh .set img{width:100%;height:100%;display:block;-webkit-mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 12%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 12%);mask-composite:intersect}
 .bh .set::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 24% 46% at 90% 76%,#0A120Fc4 30%,transparent 100%),linear-gradient(transparent 95%,var(--bg))}
-.cut{position:absolute;inset:0;width:100%;height:100%;overflow:visible;direction:ltr}.cut .o{fill:none;stroke:#35d6f5;stroke-width:5}.cut .hd{fill:#35d6f5}.cut .gp{stroke:#052a33;stroke-width:4}
+.cut{position:absolute;inset:0;width:100%;height:100%;overflow:visible;direction:ltr}.cut .o{fill:none;stroke:#F0BC97;stroke-width:5}.cut .hd{fill:#F0BC97}.cut .gp{stroke:#3a2012;stroke-width:4}
 .bh .cols{display:grid;grid-template-columns:minmax(0,clamp(340px,26.8vw,500px)) 1fr minmax(0,clamp(302px,19vw,340px));height:100%;width:min(1780px,100% - 48px);margin-inline:auto}
 /* the photo leaves room at the bottom right, so English keeps the text there too */
 [dir=ltr] .bh .cols{direction:rtl}[dir=ltr] .bh .cols>*{direction:ltr}
@@ -164,7 +164,7 @@ const APPLOGO={"ae": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53
   // Pictures: a small copy from this site first, the original upload if there is no small copy.
   const UPLOAD = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/mohamed-amin-web\/.+?\/(uploads\/images\/(image-[0-9a-f-]{36})\.(?:jpe?g|png|webp|gif|avif))$/i;
   const attr = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const photo = (url, small = true) => { const m = UPLOAD.exec(String(url || '').trim()); return m ? `src="${small ? `uploads/thumbs/${m[2]}.webp` : m[1]}" data-full="${attr(url)}"` : `src="${attr(url)}"`; };
+  const photo = (url, small = true) => { const m = UPLOAD.exec(String(url || '').trim()); return m ? `src="${small ? `uploads/thumbs/${m[2]}.webp?v=2` : m[1]}" data-full="${attr(url)}"` : `src="${attr(url)}"`; };
   document.addEventListener('error', event => { const img = event.target, full = img && img.dataset ? img.dataset.full : ''; if (full && img.tagName === 'IMG') { delete img.dataset.full; img.src = full; } }, true);
   // Videos live on Bunny: the same address gives a still (.jpg), the adaptive stream (.m3u8) or one fixed quality (?q=480).
   const HOSTED = /^\/api\/media\/video-[0-9a-f-]{36}\.[a-z0-9]{1,8}$/i;
@@ -296,7 +296,7 @@ const CUT='<svg class="cut" viewBox="0 0 2400 1028" aria-hidden="true"><polygon 
 const payIcons=()=>PAY.map(([k,n])=>`<i><img src="${LOGO[k]}" alt="${n}"></i>`).join('');
 /* keep each sentence of the headline on its own line when it fits */
 const sentences=v=>esc(v).split(/(?<=[.!?؟]) +/).map(x=>`<span>${x}</span>`).join(' ');
-const boxHero=(p,x)=>{const name=esc(tr(p,'title'));return `<section class="bh" id="bh"><div class="set"><div><img src="uploads/images/snipdrop-hero.webp" srcset="uploads/thumbs/snipdrop-hero.webp 1400w,uploads/images/snipdrop-hero.webp 2400w" sizes="(max-width:1000px) 800px,max(107vw,1100px)" width="2400" height="1028" alt="${name}" fetchpriority="high">${CUT}</div></div>
+const boxHero=(p,x)=>{const name=esc(tr(p,'title'));return `<section class="bh" id="bh"><div class="set"><div><img src="uploads/images/snipdrop-emerald.webp" srcset="uploads/thumbs/snipdrop-emerald.webp 1400w,uploads/images/snipdrop-emerald.webp 2400w" sizes="(max-width:1000px) 800px,max(107vw,1100px)" width="2400" height="1028" alt="${name}" fetchpriority="high">${CUT}</div></div>
 <div class="cols"><div class="txt"><p class="for"><b>${name}</b><span>${T[lang].plug}</span>${apps(p)}</p><h1 dir="auto">${sentences(tr(p,'f1t')||tr(p,'title'))}</h1><p class="sub" dir="auto">${esc(tr(p,'f1d'))}</p></div>
 <div class="card">${price(p)}${buy(p,' id="main"')}${egLink()}<div class="pay">${payIcons()}</div></div></div></section>`};
 /* the photo leans a little with the mouse */
