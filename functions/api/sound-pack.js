@@ -31,12 +31,15 @@ const list = value => (Array.isArray(value) ? value : []);
 
 function normalize(input) {
   const txt = {};
-  for (const [k, v] of Object.entries(input?.txt || {})) if (/^(?:price|link|spec\d|faq\d)$/.test(k) && v) txt[k] = str(v, 1000);
+  for (const [k, v] of Object.entries(input?.txt || {})) if (/^(?:c?price|c?link|faq\d)$/.test(k) && typeof v === 'string') txt[k] = str(v, 1000);
   const dirs = {};
   for (const [k, folders] of Object.entries(input?.dirs || {}).slice(0, 60)) {
     if (!DIR_RE.test(k)) continue;
     dirs[k] = list(folders).slice(0, 60).filter(f => /^[a-z0-9-]{1,40}$/.test(f?.id)).map(f => ({
-      id: f.id, name: str(f.name, 60), style: str(f.style, 80), tot: num(f.tot), mb: num(f.mb),
+      id: f.id, name: str(f.name, 60), tot: num(f.tot), mb: num(f.mb),
+      // left out until it is typed once, so the page can fill in the first price
+      ...(typeof f.price === 'string' && { price: str(f.price, 20) }),
+      ...(typeof f.link === 'string' && { link: str(f.link, 500) }),
       sounds: list(f.sounds).slice(0, 500).map(s => {
         const fid = FID_RE.test(s?.fid) ? s.fid : '';
         return { name: str(s?.name, 120), on: Boolean(s?.on && fid), fid };
@@ -60,12 +63,12 @@ async function cleanUp(bucket, data) {
 
 async function upload(request, bucket) {
   const ext = str(new URL(request.url).searchParams.get('ext'), 5).toLowerCase();
-  if (!Object.hasOwn(TYPES, ext)) return json({ error: 'الصيغ المسموحة: MP3 وWAV وM4A وOGG.' }, 400);
+  if (!Object.hasOwn(TYPES, ext)) return json({ error: 'الصيغ المسموح بها: MP3 وWAV وM4A وOGG.' }, 400);
   const size = Number(request.headers.get('Content-Length'));
-  if (size > MAX_FILE) return json({ error: 'أقصى حجم للملف 30 ميجا.' }, 413);
+  if (size > MAX_FILE) return json({ error: 'أقصى حجم للملف 30 ميجابايت.' }, 413);
   const bytes = await request.arrayBuffer();
-  if (!bytes.byteLength) return json({ error: 'الملف فاضي.' }, 400);
-  if (bytes.byteLength > MAX_FILE) return json({ error: 'أقصى حجم للملف 30 ميجا.' }, 413);
+  if (!bytes.byteLength) return json({ error: 'الملف فارغ.' }, 400);
+  if (bytes.byteLength > MAX_FILE) return json({ error: 'أقصى حجم للملف 30 ميجابايت.' }, 413);
   const fid = `${crypto.randomUUID()}.${ext}`;
   await bucket.put(FILES + fid, bytes, { httpMetadata: { contentType: TYPES[ext] } });
   return json({ fid });
@@ -96,7 +99,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       // Saved only if nobody else (another device) saved in between.
       const onlyIf = body.rev ? { etagMatches: str(body.rev, 100) } : { etagDoesNotMatch: '*' };
       const saved = await bucket.put(DATA_KEY, JSON.stringify(data), { onlyIf, httpMetadata: { contentType: 'application/json' } });
-      if (!saved) return json({ error: 'اللوحة اتعدلت من جهاز تاني. حدّث الصفحة الأول.' }, 409);
+      if (!saved) return json({ error: 'عُدّلت اللوحة من جهاز آخر. حدّث الصفحة أولًا.' }, 409);
       waitUntil(cleanUp(bucket, data).catch(error => console.error('Sound cleanup failed', error)));
       return json({ rev: saved.etag });
     }
