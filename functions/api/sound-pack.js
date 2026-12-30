@@ -26,6 +26,25 @@ async function passwordMatches(given, expected) {
   return diff === 0;
 }
 
+// The owner's own browser: after a login with the password it keeps a signed cookie
+// for a week, which can only read (load, file). Saving always needs the password.
+const COOKIE = 'sp_view';
+const WEEK = 7 * DAY;
+async function viewSignature(until, password) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const bytes = new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(`sound-pack-view:${until}`)));
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+async function viewCookie(password) {
+  const until = Date.now() + WEEK;
+  return `${COOKIE}=${until}.${await viewSignature(until, password)}; Path=/api/sound-pack; Max-Age=${WEEK / 1000}; HttpOnly; Secure; SameSite=Strict`;
+}
+async function canView(request, env) {
+  const found = /(?:^|;\s*)sp_view=(\d{13})\.([0-9a-f]{64})(?:;|$)/.exec(request.headers.get('Cookie') || '');
+  if (!found || !env.ADMIN_UPLOAD_PASSWORD || Number(found[1]) < Date.now()) return false;
+  return passwordMatches(found[2], await viewSignature(found[1], env.ADMIN_UPLOAD_PASSWORD));
+}
+
 const str = (value, max) => String(value ?? '').slice(0, max);
 const num = value => { const n = Number(value); return Number.isFinite(n) && n > 0 ? Math.min(n, 1e6) : 0; };
 const list = value => (Array.isArray(value) ? value : []);
@@ -79,21 +98,26 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return json({ error: 'Origin not allowed.' }, 403);
   if (!env.ADMIN_UPLOAD_PASSWORD) return json({ error: 'لم يتم ضبط كلمة مرور الأدمن في Cloudflare.' }, 503);
-  if (!(await passwordMatches(request.headers.get('X-Admin-Password'), env.ADMIN_UPLOAD_PASSWORD))) return json({ error: 'كلمة المرور غير صحيحة.' }, 401);
+  const owner = await passwordMatches(request.headers.get('X-Admin-Password'), env.ADMIN_UPLOAD_PASSWORD);
+  if (!owner && !(await canView(request, env))) return json({ error: 'كلمة المرور غير صحيحة.' }, 401);
   const bucket = env.PORTFOLIO_R2;
   if (!bucket) return json({ error: 'ربط PORTFOLIO_R2 غير موجود في Cloudflare.' }, 503);
 
   try {
-    if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) return await upload(request, bucket);
+    if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) return owner ? await upload(request, bucket) : json({ error: 'كلمة المرور غير صحيحة.' }, 401);
 
     const text = await request.text();
     if (text.length > MAX_JSON) return json({ error: 'البيانات أكبر من المسموح.' }, 413);
     let body;
     try { body = JSON.parse(text); } catch { return json({ error: 'طلب غير صالح.' }, 400); }
 
+    if (!owner && body.action !== 'load' && body.action !== 'file') return json({ error: 'كلمة المرور غير صحيحة.' }, 401);
+
     if (body.action === 'load') {
       const object = await bucket.get(DATA_KEY);
-      return json(object ? { data: await object.json(), rev: object.etag } : { data: null, rev: '' });
+      const reply = json(object ? { data: await object.json(), rev: object.etag } : { data: null, rev: '' });
+      if (owner) reply.headers.append('Set-Cookie', await viewCookie(env.ADMIN_UPLOAD_PASSWORD));
+      return reply;
     }
     if (body.action === 'save') {
       const data = normalize(body.data);
@@ -118,14 +142,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
 // What visitors may read: shown prices, buy links, answers and the state of the
 // buy buttons. Never sound names or files.
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   try {
     const object = await env.PORTFOLIO_R2?.get(DATA_KEY);
     const data = object ? normalize(await object.json()) : { txt: {}, dirs: {} };
     const txt = Object.fromEntries(Object.entries(data.txt).filter(([k]) => /^(?:price|link|buy|faq\d(?:_en)?)$/.test(k)));
     const prices = Object.fromEntries(list(data.dirs.reels).filter(f => typeof f.price === 'string').map(f => [f.id, f.price]));
     const links = Object.fromEntries(list(data.dirs.reels).filter(f => f.link).map(f => [f.id, f.link]));
-    return json({ txt, prices, links });
+    return json({ txt, prices, links, ...(await canView(request, env) && { mine: true }) });
   } catch (error) {
     console.error('Sound pack public read failed', error);
     return json({ error: 'unavailable' }, 500);
