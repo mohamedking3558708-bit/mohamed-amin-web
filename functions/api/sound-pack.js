@@ -9,7 +9,7 @@ const MAX_JSON = 1024 * 1024;
 const DAY = 24 * 60 * 60 * 1000;
 const TYPES = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg' };
 const FID_RE = /^[0-9a-f-]{36}\.(?:mp3|wav|m4a|ogg)$/;
-const DIR_RE = /^(?:reels|cinematic)(?:-[a-z0-9-]{1,40})?$/;
+const DIR_RE = /^(?:reels|cinematic)(?:-[a-z0-9-]{1,100})?$/;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -33,7 +33,7 @@ function normalize(input) {
   const txt = {};
   for (const [k, v] of Object.entries(input?.txt || {})) if (/^(?:c?price|c?link|faq\d)$/.test(k) && typeof v === 'string') txt[k] = str(v, 1000);
   const dirs = {};
-  for (const [k, folders] of Object.entries(input?.dirs || {}).slice(0, 60)) {
+  for (const [k, folders] of Object.entries(input?.dirs || {}).slice(0, 300)) {
     if (!DIR_RE.test(k)) continue;
     dirs[k] = list(folders).slice(0, 60).filter(f => /^[a-z0-9-]{1,40}$/.test(f?.id)).map(f => ({
       id: f.id, name: str(f.name, 60), tot: num(f.tot), mb: num(f.mb),
