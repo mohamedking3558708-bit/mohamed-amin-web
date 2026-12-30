@@ -1,6 +1,7 @@
 // Admin-only endpoint for the sound pack draft (sound-pack.html).
 // Settings and sound files live in the private R2 bucket and are never public:
-// every action needs the admin password. JSON body = { action }, raw audio body = upload.
+// every action needs the admin password, except GET, which returns only the texts,
+// prices and buy links that the page shows. JSON body = { action }, raw audio body = upload.
 
 const DATA_KEY = 'sound-pack/data.json';
 const FILES = 'sound-pack/files/';
@@ -31,7 +32,7 @@ const list = value => (Array.isArray(value) ? value : []);
 
 function normalize(input) {
   const txt = {};
-  for (const [k, v] of Object.entries(input?.txt || {})) if (/^(?:c?price|c?link|faq\d(?:_en)?)$/.test(k) && typeof v === 'string') txt[k] = str(v, 1000);
+  for (const [k, v] of Object.entries(input?.txt || {})) if (/^(?:c?price|c?link|buy|faq\d(?:_en)?)$/.test(k) && typeof v === 'string') txt[k] = str(v, 1000);
   const dirs = {};
   for (const [k, folders] of Object.entries(input?.dirs || {}).slice(0, 300)) {
     if (!DIR_RE.test(k)) continue;
@@ -115,7 +116,24 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
 }
 
+// What visitors may read: shown prices, buy links, answers and the state of the
+// buy buttons. Never sound names or files.
+export async function onRequestGet({ env }) {
+  try {
+    const object = await env.PORTFOLIO_R2?.get(DATA_KEY);
+    const data = object ? normalize(await object.json()) : { txt: {}, dirs: {} };
+    const txt = Object.fromEntries(Object.entries(data.txt).filter(([k]) => /^(?:price|link|buy|faq\d(?:_en)?)$/.test(k)));
+    const prices = Object.fromEntries(list(data.dirs.reels).filter(f => typeof f.price === 'string').map(f => [f.id, f.price]));
+    const links = Object.fromEntries(list(data.dirs.reels).filter(f => f.link).map(f => [f.id, f.link]));
+    return json({ txt, prices, links });
+  } catch (error) {
+    console.error('Sound pack public read failed', error);
+    return json({ error: 'unavailable' }, 500);
+  }
+}
+
 export async function onRequest(context) {
-  if (context.request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
+  if (context.request.method === 'GET') return onRequestGet(context);
+  if (context.request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, POST' } });
   return onRequestPost(context);
 }
