@@ -31,7 +31,7 @@ const list = value => (Array.isArray(value) ? value : []);
 
 function normalize(input) {
   const txt = {};
-  for (const [k, v] of Object.entries(input?.txt || {})) if (/^(?:c?price|c?link|faq\d)$/.test(k) && typeof v === 'string') txt[k] = str(v, 1000);
+  for (const [k, v] of Object.entries(input?.txt || {})) if (/^(?:c?price|c?link|faq\d(?:_en)?)$/.test(k) && typeof v === 'string') txt[k] = str(v, 1000);
   const dirs = {};
   for (const [k, folders] of Object.entries(input?.dirs || {}).slice(0, 300)) {
     if (!DIR_RE.test(k)) continue;
