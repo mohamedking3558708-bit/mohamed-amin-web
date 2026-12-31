@@ -320,7 +320,9 @@ ${x?`<section class="faq"><div class="w"><div><h2>${t.fq}</h2><p class="ask">${t
 <footer class="w">${name} ${t.by}</footer><div class="stick" id="stick">${price(p)}${buy(p)}</div>`}
 /* The sound pack is shown as a showcase: the card opens its page (sound-pack.html), with no price and no buying here. */
 const PACK={ar:{n:'باقة المؤثرات الصوتية',k:'لمحرري الفيديو',h:'خمس حزم مؤثرات صوتية للريلز، في باقة واحدة',a:'خمس علب لحزم المؤثرات الصوتية، والحزمة السرية في المنتصف'},en:{n:'Sound Effects Bundle',k:'For video editors',h:'Five sound effects packs for reels, in one bundle',a:'Five sound pack boxes with the Secret Pack in the middle'}};
-const pack=()=>{const x=PACK[lang];return `<a class="one pack" href="sound-pack"><img src="sound-pack/pics/hero-en-m.webp" width="1200" height="1100" loading="lazy" alt="${x.a}"><div><p class="for" style="margin:0"><b style="color:#fff">${x.n}</b><span>${x.k}</span></p><h2 dir="auto">${x.h}</h2><span class="buy">${T[lang].see}</span></div></a>`};
+/* the sound pack card is hidden for now, together with its page (HIDDEN in sound-pack.html) */
+const SHOW_PACK=false;
+const pack=()=>{if(!SHOW_PACK)return '';const x=PACK[lang];return `<a class="one pack" href="sound-pack"><img src="sound-pack/pics/hero-en-m.webp" width="1200" height="1100" loading="lazy" alt="${x.a}"><div><p class="for" style="margin:0"><b style="color:#fff">${x.n}</b><span>${x.k}</span></p><h2 dir="auto">${x.h}</h2><span class="buy">${T[lang].see}</span></div></a>`};
 function shop(){const t=T[lang],url=p=>'?p='+encodeURIComponent(p.id);
  const one=p=>`<a class="one" href="${url(p)}"><img ${photo(p.imageUrl)} alt="${esc(tr(p,'title'))}"><div><p class="for" style="margin:0"><b style="color:#fff">${esc(tr(p,'title'))}</b>${apps(p)}</p><h2 dir="auto">${esc(tr(p,'f1t')||tr(p,'title'))}</h2>${price(p)}<span class="buy">${t.see}</span></div></a>`;
  const many=()=>`<div class="grid">${list.map(p=>`<a href="${url(p)}"><img ${photo(p.imageUrl)} alt="" loading="lazy"><h2 dir="auto">${esc(tr(p,'title'))}</h2>${price(p)}</a>`).join('')}</div>`;
