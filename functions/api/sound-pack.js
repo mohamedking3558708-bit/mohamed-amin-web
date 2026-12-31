@@ -27,17 +27,17 @@ async function passwordMatches(given, expected) {
 }
 
 // The owner's own browser: after a login with the password it keeps a signed cookie
-// for a week, which can only read (load, file). Saving always needs the password.
+// for six months, which can only read (load, file). Saving always needs the password.
 const COOKIE = 'sp_view';
-const WEEK = 7 * DAY;
+const REMEMBER = 180 * DAY;
 async function viewSignature(until, password) {
   const key = await crypto.subtle.importKey('raw', encoder.encode(password), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const bytes = new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(`sound-pack-view:${until}`)));
   return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 async function viewCookie(password) {
-  const until = Date.now() + WEEK;
-  return `${COOKIE}=${until}.${await viewSignature(until, password)}; Path=/api/sound-pack; Max-Age=${WEEK / 1000}; HttpOnly; Secure; SameSite=Strict`;
+  const until = Date.now() + REMEMBER;
+  return `${COOKIE}=${until}.${await viewSignature(until, password)}; Path=/api/sound-pack; Max-Age=${REMEMBER / 1000}; HttpOnly; Secure; SameSite=Strict`;
 }
 async function canView(request, env) {
   const found = /(?:^|;\s*)sp_view=(\d{13})\.([0-9a-f]{64})(?:;|$)/.exec(request.headers.get('Cookie') || '');
